@@ -84,8 +84,18 @@ def legible(bytes_: int) -> str:
 
 def descargar(url: str, archivo: Path) -> None:
     """Baja el archivo si no existe o si en la fuente tiene otro tamaño."""
-    remoto = requests.head(url, allow_redirects=True, timeout=30)
-    remoto.raise_for_status()
+    for intento in range(1, INTENTOS + 1):
+        try:
+            remoto = requests.head(url, allow_redirects=True, timeout=(30, 120))
+            remoto.raise_for_status()
+            break
+        except (requests.ConnectionError, requests.Timeout) as error:
+            if intento == INTENTOS:
+                raise
+            espera = min(30 * intento, 120)
+            print(f"  {archivo.name}: el catálogo no responde ({type(error).__name__}); "
+                  f"reintento en {espera} s")
+            time.sleep(espera)
     tamano = int(remoto.headers.get("content-length", -1))
     if archivo.exists() and archivo.stat().st_size == tamano:
         print(f"  {archivo.name}: sin cambios ({legible(tamano)}), no se descarga")
