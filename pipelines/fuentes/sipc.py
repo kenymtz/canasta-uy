@@ -21,9 +21,12 @@ Uso:
 """
 
 import argparse
+import time
 from pathlib import Path
 
 import requests
+
+INTENTOS = 8  # reintentos de descarga ante cortes del servidor del catálogo
 
 DESTINO = Path("data/raw/sipc")
 TRANSFORMACION = Path("sql/transform/sipc_core.sql")
@@ -90,11 +93,36 @@ def descargar(url: str, archivo: Path) -> None:
 
     print(f"  {archivo.name}: descargando {legible(tamano)}...")
     parcial = archivo.with_suffix(".part")
-    with requests.get(url, stream=True, timeout=60) as resp:
-        resp.raise_for_status()
-        with open(parcial, "wb") as f:
-            for bloque in resp.iter_content(chunk_size=1 << 20):
-                f.write(bloque)
+    parcial.unlink(missing_ok=True)
+    # El servidor del catálogo a veces se cuelga a mitad de un archivo grande (precios
+    # pesa más de 1 GB). En vez de rendirse al primer corte, se reintenta y se retoma
+    # desde el último byte recibido (cabecera Range).
+    for intento in range(1, INTENTOS + 1):
+        ya = parcial.stat().st_size if parcial.exists() else 0
+        if tamano > 0 and ya >= tamano:
+            break
+        cabeceras = {"Range": f"bytes={ya}-"} if ya else {}
+        try:
+            with requests.get(url, stream=True, headers=cabeceras, timeout=(30, 300)) as resp:
+                resp.raise_for_status()
+                # 206 = el servidor retoma; 200 = ignoró el Range y manda todo de nuevo
+                modo = "ab" if ya and resp.status_code == 206 else "wb"
+                with open(parcial, modo) as f:
+                    for bloque in resp.iter_content(chunk_size=1 << 20):
+                        f.write(bloque)
+            break
+        except (requests.ConnectionError, requests.Timeout,
+                requests.exceptions.ChunkedEncodingError) as error:
+            recibido = parcial.stat().st_size if parcial.exists() else 0
+            if intento == INTENTOS:
+                raise
+            espera = min(30 * intento, 120)
+            print(f"  corte en el intento {intento} ({legible(recibido)} recibidos): "
+                  f"{type(error).__name__}; reintento en {espera} s")
+            time.sleep(espera)
+    if tamano > 0 and parcial.stat().st_size != tamano:
+        raise IOError(f"{archivo.name}: descarga incompleta "
+                      f"({legible(parcial.stat().st_size)} de {legible(tamano)})")
     # Renombrar al final evita quedarse con un archivo a medias si se corta la descarga
     parcial.replace(archivo)
 
