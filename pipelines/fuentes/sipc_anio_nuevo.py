@@ -35,7 +35,13 @@ def anios_cargados() -> set[int]:
 
 def main() -> None:
     cargados = anios_cargados()
-    nuevos = sorted(a for a in anios_publicados() if a > max(cargados))
+    try:
+        publicados = anios_publicados()
+    except OSError as error:  # incluye HTTPError (503), URLError y timeouts
+        # Es solo un aviso: si el catálogo no responde, no frena la actualización mensual.
+        print(f"No se pudo consultar el catálogo ({error}); se omite el aviso de año nuevo")
+        return
+    nuevos = sorted(a for a in publicados if a > max(cargados))
     print(f"Años en el pipeline: {sorted(cargados)}; nuevos en el catálogo: {nuevos or 'ninguno'}")
     if nuevos and (salida := os.environ.get("GITHUB_OUTPUT")):
         with open(salida, "a", encoding="utf-8") as f:
