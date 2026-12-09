@@ -82,6 +82,13 @@ def legible(bytes_: int) -> str:
     return f"{bytes_ / 1e6:,.1f} MB" if bytes_ >= 1e6 else f"{bytes_ / 1e3:,.0f} KB"
 
 
+def reintentable(error: Exception) -> bool:
+    """Cortes, demoras y errores 5xx (servidor caído o saturado) se reintentan; un 404 no."""
+    if isinstance(error, requests.HTTPError):
+        return error.response is not None and error.response.status_code >= 500
+    return True
+
+
 def descargar(url: str, archivo: Path) -> None:
     """Baja el archivo si no existe o si en la fuente tiene otro tamaño."""
     for intento in range(1, INTENTOS + 1):
@@ -89,8 +96,8 @@ def descargar(url: str, archivo: Path) -> None:
             remoto = requests.head(url, allow_redirects=True, timeout=(30, 120))
             remoto.raise_for_status()
             break
-        except (requests.ConnectionError, requests.Timeout) as error:
-            if intento == INTENTOS:
+        except (requests.ConnectionError, requests.Timeout, requests.HTTPError) as error:
+            if intento == INTENTOS or not reintentable(error):
                 raise
             espera = min(30 * intento, 120)
             print(f"  {archivo.name}: el catálogo no responde ({type(error).__name__}); "
@@ -121,10 +128,10 @@ def descargar(url: str, archivo: Path) -> None:
                     for bloque in resp.iter_content(chunk_size=1 << 20):
                         f.write(bloque)
             break
-        except (requests.ConnectionError, requests.Timeout,
+        except (requests.ConnectionError, requests.Timeout, requests.HTTPError,
                 requests.exceptions.ChunkedEncodingError) as error:
             recibido = parcial.stat().st_size if parcial.exists() else 0
-            if intento == INTENTOS:
+            if intento == INTENTOS or not reintentable(error):
                 raise
             espera = min(30 * intento, 120)
             print(f"  corte en el intento {intento} ({legible(recibido)} recibidos): "
