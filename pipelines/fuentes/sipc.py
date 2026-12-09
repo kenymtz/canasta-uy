@@ -113,8 +113,12 @@ def descargar(url: str, archivo: Path) -> None:
     parcial.unlink(missing_ok=True)
     # El servidor del catálogo a veces se cuelga a mitad de un archivo grande (precios
     # pesa más de 1 GB). En vez de rendirse al primer corte, se reintenta y se retoma
-    # desde el último byte recibido (cabecera Range).
-    for intento in range(1, INTENTOS + 1):
+    # desde el último byte recibido (cabecera Range). El servidor llega a cortar cada
+    # ~28 MB, así que mientras la descarga avance se sigue sin límite (con pausas cortas);
+    # solo se abandona después de INTENTOS cortes seguidos sin recibir nada nuevo.
+    sin_avance = 0
+    cortes = 0
+    while True:
         ya = parcial.stat().st_size if parcial.exists() else 0
         if tamano > 0 and ya >= tamano:
             break
@@ -127,15 +131,26 @@ def descargar(url: str, archivo: Path) -> None:
                 with open(parcial, modo) as f:
                     for bloque in resp.iter_content(chunk_size=1 << 20):
                         f.write(bloque)
-            break
+            if tamano <= 0 or parcial.stat().st_size >= tamano:
+                break
+            sin_avance = 0  # respuesta parcial sin error: se pide el resto
+            continue
         except (requests.ConnectionError, requests.Timeout, requests.HTTPError,
                 requests.exceptions.ChunkedEncodingError) as error:
-            recibido = parcial.stat().st_size if parcial.exists() else 0
-            if intento == INTENTOS or not reintentable(error):
+            if not reintentable(error):
                 raise
-            espera = min(30 * intento, 120)
-            print(f"  corte en el intento {intento} ({legible(recibido)} recibidos): "
-                  f"{type(error).__name__}; reintento en {espera} s")
+            cortes += 1
+            recibido = parcial.stat().st_size if parcial.exists() else 0
+            if recibido > ya:
+                sin_avance = 0
+                espera = 5
+            else:
+                sin_avance += 1
+                if sin_avance >= INTENTOS:
+                    raise
+                espera = min(30 * sin_avance, 120)
+            print(f"  corte {cortes} ({legible(recibido)} de {legible(tamano)}): "
+                  f"{type(error).__name__}; sigo en {espera} s")
             time.sleep(espera)
     if tamano > 0 and parcial.stat().st_size != tamano:
         raise IOError(f"{archivo.name}: descarga incompleta "
