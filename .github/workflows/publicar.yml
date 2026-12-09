@@ -32,7 +32,8 @@ jobs:
   datos:
     if: github.event_name == 'schedule' || inputs.actualizar_datos
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # El catálogo puede bajar a ~7 MB/min y el archivo de precios pesa 1,5 GB (~3,5 h)
+    timeout-minutes: 330
     permissions:
       contents: write # para guardar los precios nuevos con un commit
       issues: write # para avisar si salió el SIPC de un año nuevo
