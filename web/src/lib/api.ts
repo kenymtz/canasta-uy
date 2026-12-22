@@ -22,6 +22,9 @@ export interface Generico {
   unidad_base: Unidad;
   se_vende_suelto: boolean;
   comercios_con_precio: number;
+  /** Tamaño del envase más chico y del más grande que hay a la venta, en la unidad base */
+  envase_min: number;
+  envase_max: number;
 }
 
 export interface Comercio {

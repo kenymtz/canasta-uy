@@ -22,8 +22,7 @@ WHERE p.fecha >= (SELECT max(fecha) - 30 FROM core.precio)
 ORDER BY p.establecimiento_id, p.producto_fuente_id, p.fecha DESC;
 
 -- Cada producto que sirve para cada genérico en cada comercio, con su tamaño en la unidad
--- base. Se guardan todos (no solo el más barato por kilo) porque, con paquetes enteros,
--- cuál conviene depende de cuánto se pida.
+-- base.
 CREATE MATERIALIZED VIEW mart.precio_generico AS
 SELECT pa.establecimiento_id,
        m.producto_canonico_id,
@@ -65,6 +64,7 @@ GROUP BY departamento, ciudad;
 -- por kilo. Todo lo demás viene en paquetes enteros.
 -- comercios_con_precio: la web solo ofrece los genéricos con precios vigentes (el SIPC no
 -- trae precios de 2025 para 31 frutas y verduras, y los útiles escolares son de temporada).
+-- envase_min y envase_max: el tamaño del envase más chico y del más grande que hay a la venta.
 CREATE VIEW mart.generico AS
 SELECT pc.id AS producto_canonico_id,
        pc.nombre,
@@ -72,18 +72,20 @@ SELECT pc.id AS producto_canonico_id,
        pc.unidad_base,
        (pc.categoria IN ('Frutas', 'Verduras', 'Carnes y fiambres') AND pc.unidad_base = 'kg')
            AS se_vende_suelto,
-       (SELECT count(DISTINCT pg.establecimiento_id)
-          FROM mart.precio_generico pg
-         WHERE pg.producto_canonico_id = pc.id)::int AS comercios_con_precio
-FROM core.producto_canonico pc;
+       count(DISTINCT pg.establecimiento_id)::int AS comercios_con_precio,
+       min(pg.tamano)                              AS envase_min,
+       max(pg.tamano)                              AS envase_max
+FROM core.producto_canonico pc
+LEFT JOIN mart.precio_generico pg ON pg.producto_canonico_id = pc.id
+GROUP BY pc.id;
 
 
 -- ─── Cotizar una canasta ──────────────────────────────────────────────────────
 
 -- Recibe la canasta como JSON, por ejemplo:
 --   '[{"producto_canonico_id": 1, "cantidad": 2}, {"producto_canonico_id": 7, "cantidad": 1.5}]'
--- (cantidades en la unidad base de cada genérico: kg, l, unidad o m), un punto (lat, lon),
--- un radio en km y, opcionalmente, un presupuesto.
+-- (kilos en lo que se vende suelto; en todo lo demás, cuántos envases), un punto (lat, lon), un
+-- radio en km y, opcionalmente, un presupuesto.
 --
 -- Devuelve un comercio por fila, ordenados primero por cobertura (los que tienen toda la
 -- canasta) y después por total. "detalle" dice qué comprar en cada comercio.
@@ -134,7 +136,7 @@ opciones AS (
            pg.precio,
            pg.fecha,
            CASE WHEN g.se_vende_suelto THEN pe.cantidad / pg.tamano
-                ELSE ceil(pe.cantidad / pg.tamano)          -- los paquetes no se fraccionan
+                ELSE ceil(pe.cantidad)                      -- los envases no se fraccionan
            END AS unidades
     FROM cercanos c
     JOIN pedido pe            ON true

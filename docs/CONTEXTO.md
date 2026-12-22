@@ -265,7 +265,7 @@ Para el objetivo actual (web de compras al menor costo en Uruguay):
    tamaño), `mart.generico` (con `se_vende_suelto` y `comercios_con_precio`), `mart.ciudad`
    (departamento, ciudad, centro para el mapa y comercios con precios vigentes) y la función
    `mart.cotizar_canasta(canasta jsonb, lat, lon, radio_km, presupuesto)`: ordena por
-   cobertura y total, no fracciona paquetes (1 l de aceite = 2 botellas de 900 cc), frutas,
+   cobertura y total, cuenta envases enteros (2 = dos botellas de aceite), frutas,
    verduras y carnes por kg se venden sueltas, e informa faltantes y detalle. ~65 ms.
    Hallazgo: **31 frutas y verduras no tienen ningún precio en 2025** y los útiles escolares
    solo de agosto a octubre: la web ofrece los 84 genéricos con precios vigentes.
@@ -331,6 +331,11 @@ Para el objetivo actual (web de compras al menor costo en Uruguay):
    ("lavandina" → Hipoclorito de sodio) y por marca, y perdona errores de tipeo. Va de lo exacto a
    lo flexible: "pan" no trae pañales. Los sinónimos están a mano en `lib/sinonimos.ts`: si alguien
    busca algo y no aparece, se agrega ahí.
+   **Cantidades por envase** (22/12/2026): cada toque suma un envase, y medio kilo en lo suelto.
+   Antes se pedían litros o kilos: 1 l de aceite daba 2 botellas y un toque en jabón de tocador,
+   medio kilo (4 a 7 jabones). Cada comercio pone su envase más barato y los tamaños pueden
+   variar: la tarjeta muestra el rango ("350 a 930 ml") y el ticket, el envase exacto. Lo guardado
+   en el navegador se convierte solo (`migrar`, versión 3).
    Robustez: si falla el mapa, el resto anda (`Limite.tsx`; antes quedaba la página en blanco);
    si no cargan los precios, avisa y deja reintentar (`useCatalogo.ts`); los datos guardados
    dañados se limpian al leerlos (`sanear` y `comprasValidas`).
@@ -345,7 +350,7 @@ Para el objetivo actual (web de compras al menor costo en Uruguay):
    cortas, 1,2 MB, 250 KB comprimido). Con `VITE_MODO=estatico`, `web/src/lib/api.ts` usa
    `estatico.ts`, que lee esos archivos y cotiza en el navegador con `cotizar.ts` (copia de
    `mart.cotizar_canasta`: **si se cambia una, hay que cambiar la otra**). Paridad
-   verificada con `src/lib/paridad.test.ts` (400 canastas, 4.864 comercios idénticos). Para
+   verificada con `src/lib/paridad.test.ts` (400 canastas; repetida el 22/12/2026). Para
    lograrla: distancia con Vincenty sobre el elipsoide WGS84 (como PostGIS; con una esfera
    difería 50 m en 20 km), orden alfabético como `en_US.utf8` (ignora espacios, ñ = n) y
    desempate por id del producto cuando dos opciones cuestan lo mismo (se agregó también en

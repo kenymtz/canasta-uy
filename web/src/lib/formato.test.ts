@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { contar, formatoCantidad, formatoFecha, formatoPlata, nombreProducto } from "./formato";
+import { contar, formatoEnvase, formatoFecha, formatoPeso, formatoPlata, nombreProducto } from "./formato";
 
 describe("formatoPlata", () => {
   it("usa punto de miles y coma decimal, como en Uruguay", () => {
@@ -13,25 +13,26 @@ describe("formatoPlata", () => {
   });
 });
 
-describe("formatoCantidad", () => {
-  it("muestra gramos debajo del kilo", () => {
-    expect(formatoCantidad(0.5, "kg")).toBe("500 g");
-    expect(formatoCantidad(0.09, "kg")).toBe("90 g");
+describe("formatoPeso", () => {
+  it("muestra gramos debajo del kilo y coma decimal arriba", () => {
+    expect(formatoPeso(0.5)).toBe("500 g");
+    expect(formatoPeso(1.5)).toBe("1,5 kg");
+    expect(formatoPeso(2)).toBe("2 kg");
   });
+});
 
-  it("muestra kilos con coma decimal", () => {
-    expect(formatoCantidad(1.5, "kg")).toBe("1,5 kg");
-    expect(formatoCantidad(2, "kg")).toBe("2 kg");
-  });
-
-  it("muestra mililitros debajo del litro", () => {
-    expect(formatoCantidad(0.9, "l")).toBe("900 ml");
-    expect(formatoCantidad(1.25, "l")).toBe("1,25 l");
-  });
-
-  it("unidades y metros", () => {
-    expect(formatoCantidad(12, "unidad")).toBe("12 u");
-    expect(formatoCantidad(120, "m")).toBe("120 m");
+describe("formatoEnvase", () => {
+  it.each([
+    [0.9, 0.9, "l", "900 ml"],
+    [0.35, 0.93, "l", "350 a 930 ml"],
+    [0.9, 1.5, "l", "900 ml a 1,5 l"],
+    [1, 1.02, "l", "1 l"],
+    [6, 6, "unidad", "paquete de 6 unidades"],
+    [1, 2, "unidad", "1 a 2 unidades"],
+    [1, 1, "unidad", "por unidad"],
+    [120, 200, "m", "paquete de 120 a 200 m"],
+  ] as const)("de %s a %s %s → %s", (envase_min, envase_max, unidad_base, texto) => {
+    expect(formatoEnvase({ envase_min, envase_max, unidad_base })).toBe(texto);
   });
 });
 

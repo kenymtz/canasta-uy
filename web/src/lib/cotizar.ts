@@ -131,12 +131,12 @@ export function cotizarCanasta(
 
     for (const { cantidad, generico } of pedidos) {
       const g = generico!;
-      // La forma más barata de comprar este ítem acá: lo suelto se paga por kilo; los
-      // paquetes no se fraccionan. Si dos cuestan lo mismo queda el primero, que es el de
+      // La forma más barata de comprar este ítem acá: lo suelto se paga por kilo y lo demás por
+      // envase entero. Si dos cuestan lo mismo queda el primero, que es el de
       // menor id (precios.json viene ordenado así), igual que en la base
       let mejor: { opcion: Opcion; unidades: number; costo: number } | null = null;
       for (const opcion of precios?.get(g.producto_canonico_id) ?? []) {
-        const unidades = g.se_vende_suelto ? cantidad / opcion.tamano : Math.ceil(cantidad / opcion.tamano);
+        const unidades = g.se_vende_suelto ? cantidad / opcion.tamano : Math.ceil(cantidad);
         const costo = unidades * opcion.precio;
         if (!mejor || costo < mejor.costo) mejor = { opcion, unidades, costo };
       }

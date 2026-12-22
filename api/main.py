@@ -60,9 +60,11 @@ class Generico(BaseModel):
     producto_canonico_id: int
     nombre: str
     categoria: str
-    unidad_base: str = Field(description="En qué se pide la cantidad: kg, l, unidad o m")
+    unidad_base: str = Field(description="En qué se mide el envase: kg, l, unidad o m")
     se_vende_suelto: bool
     comercios_con_precio: int
+    envase_min: float | None = Field(description="Tamaño del envase más chico, en la unidad base")
+    envase_max: float | None
 
 
 class Comercio(BaseModel):
@@ -78,7 +80,7 @@ class Comercio(BaseModel):
 
 class ItemCanasta(BaseModel):
     producto_canonico_id: int
-    cantidad: float = Field(gt=0, le=1000, description="En la unidad base del genérico")
+    cantidad: float = Field(gt=0, le=1000, description="Kilos si se vende suelto; si no, cuántos envases")
 
 
 class PedidoCanasta(BaseModel):
@@ -94,7 +96,7 @@ class LineaCanasta(BaseModel):
     generico: str
     producto: str
     cantidad: float
-    unidades: float = Field(description="Paquetes a comprar, o kilos si se vende suelto")
+    unidades: float = Field(description="Envases a comprar, o kilos si se vende suelto")
     precio: float
     costo: float
 

@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 import type { Ciudad, Generico } from "../lib/api";
 import { cantidadInicial, paso } from "../lib/pasos";
+import { ENVASES_VERSION_2 } from "./envasesVersion2";
 import { NOMBRES_VERSION_1 } from "./nombresVersion1";
 
 export interface Ubicacion {
@@ -13,7 +14,7 @@ export interface Ubicacion {
 }
 
 /**
- * Nombre del genérico → cantidad en su unidad base. Se guarda por nombre y no por id: los ids
+ * Nombre del genérico → cuántos envases, o cuántos kilos si se vende suelto. Se guarda por nombre y no por id: los ids
  * cambian cada vez que la base se arma de cero (la actualización mensual lo hace), los nombres no.
  */
 export type Items = Record<string, number>;
@@ -57,18 +58,29 @@ const redondear = (n: number) => Math.round(n * 1000) / 1000;
 /**
  * Pasa lo guardado por versiones anteriores al formato actual.
  * Versión 0 → 1: se agregan las listas. Versión 1 → 2: los productos pasan de id a nombre.
+ * Versión 2 → 3: las cantidades pasan de litros o kilos a envases.
  */
 export function migrar(guardado: unknown, version: number): Partial<EstadoCanasta> {
   const estado = { listas: [], ...(guardado as object) } as Partial<EstadoCanasta>;
-  if (version < 2) {
-    const aNombres = (items?: Items | null): Items =>
+  /** Cambia cada producto de la canasta y de las listas; lo que da null, o está dañado, se descarta. */
+  const convertir = (cambio: (nombre: string, cantidad: number) => [string, number] | null) => {
+    const items = (viejos: unknown): Items =>
       Object.fromEntries(
-        Object.entries(items ?? {})
-          .filter(([id]) => NOMBRES_VERSION_1[Number(id)])
-          .map(([id, cantidad]) => [NOMBRES_VERSION_1[Number(id)], cantidad]),
+        Object.entries(itemsValidos(viejos)).map(([nombre, cantidad]) => cambio(nombre, cantidad)).filter((e) => e !== null),
       );
-    estado.items = aNombres(estado.items);
-    estado.listas = (estado.listas ?? []).map((l) => ({ ...l, items: aNombres(l.items) }));
+    estado.items = items(estado.items);
+    estado.listas = (Array.isArray(estado.listas) ? estado.listas : [])
+      .filter(esObjeto)
+      .map((l) => ({ ...l, items: items(l.items) }) as Lista);
+  };
+  if (version < 2) {
+    convertir((id, cantidad) => (NOMBRES_VERSION_1[Number(id)] ? [NOMBRES_VERSION_1[Number(id)], cantidad] : null));
+  }
+  if (version < 3) {
+    convertir((nombre, cantidad) => {
+      const envase = ENVASES_VERSION_2[nombre];
+      return [nombre, envase ? Math.max(1, Math.round(cantidad / envase)) : cantidad];
+    });
   }
   return estado;
 }
@@ -172,7 +184,7 @@ export const useCanasta = create<EstadoCanasta>()(
     {
       name: "canasta-uy",
       storage: almacenamiento,
-      version: 2,
+      version: 3,
       migrate: (guardado, version) => migrar(guardado, version) as EstadoCanasta,
       merge: (guardado, actual) => ({ ...actual, ...sanear(guardado) }),
     },

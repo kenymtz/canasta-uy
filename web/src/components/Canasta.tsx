@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 
 import type { Generico } from "../lib/api";
 import { type Busqueda, buscarProductos } from "../lib/buscar";
-import { formatoCantidad } from "../lib/formato";
+import { formatoEnvase, formatoPeso } from "../lib/formato";
 import { fondoDe } from "../lib/fotos";
 import { useCanasta } from "../store/canasta";
 import { Confirmar } from "./Confirmar";
@@ -12,15 +12,9 @@ import { botonSecundario, botonTexto, campo, enlace } from "./estilos";
 import { GuardarLista, MisListas } from "./MisListas";
 
 const TU_CANASTA = "Tu canasta";
-const PISTAS: Record<Generico["unidad_base"], string> = {
-  kg: "por peso",
-  l: "por litro",
-  unidad: "por unidad",
-  m: "por metro",
-};
 
 // Sin "presionable": al achicarse, el botón de sumar dejaría de cubrir la tarjeta justo al tocarla
-const botonCantidad = "transition-colors inline-flex size-11 shrink-0 items-center justify-center rounded-lg";
+const botonCantidad = "transition-colors inline-flex size-9 shrink-0 min-[340px]:size-10 min-[380px]:size-11 items-center justify-center rounded-lg";
 
 function Producto({ g }: { g: Generico }) {
   const cantidad = useCanasta((s) => s.items[g.nombre]);
@@ -35,7 +29,7 @@ function Producto({ g }: { g: Generico }) {
       <div className="flex flex-1 flex-col justify-between gap-2 border-t-6 border-botella p-2.5">
         <div className="px-0.5">
           <p className="text-[15px] leading-tight font-bold text-pretty hyphens-auto">{g.nombre}</p>
-          <p className="mt-0.5 text-[13px] text-tinta-suave">{g.se_vende_suelto ? "suelto, por kilo" : PISTAS[g.unidad_base]}</p>
+          <p className="mt-0.5 text-[13px] text-tinta-suave">{g.se_vende_suelto ? "suelto, por kilo" : formatoEnvase(g)}</p>
         </div>
         <div className="flex items-center justify-between">
           {elegido && (
@@ -49,8 +43,8 @@ function Producto({ g }: { g: Generico }) {
               >
                 <Minus size={20} weight="bold" aria-hidden />
               </button>
-              <span className="precio numeros text-[22px]" aria-live="polite">
-                {formatoCantidad(cantidad, g.unidad_base)}
+              <span className={`precio numeros ${g.se_vende_suelto ? "text-[17px] sm:text-[20px]" : "text-[22px]"}`} aria-live="polite">
+                {g.se_vende_suelto ? formatoPeso(cantidad) : cantidad}
               </span>
             </>
           )}

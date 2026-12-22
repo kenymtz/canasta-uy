@@ -15,12 +15,12 @@ const PANTALLAS = [
 // Listas de ejemplo que quedan guardadas antes de sacar las capturas
 const LISTAS = {
   "Compra del mes": [
-    ["Arroz blanco", 2], ["Fideos semolados", 1], ["Aceite de girasol", 0.9], ["Azúcar", 1],
-    ["Yerba mate", 1], ["Harina de trigo 0000", 1], ["Huevos", 12], ["Manteca", 0.2],
-    ["Carne picada", 1], ["Pollo entero", 1.5], ["Papa", 2], ["Tomate", 1], ["Manzana", 1],
-    ["Detergente para vajilla", 1], ["Hipoclorito de sodio", 1], ["Papel higiénico", 120],
+    ["Arroz blanco", 2], ["Fideos semolados", 2], ["Aceite de girasol", 1], ["Azúcar", 1],
+    ["Yerba mate", 1], ["Harina de trigo 0000", 1], ["Huevos", 2], ["Manteca", 1],
+    ["Carne picada", 1], ["Pollo entero", 2], ["Papa", 2], ["Tomate", 1], ["Manzana", 1],
+    ["Detergente para vajilla", 1], ["Hipoclorito de sodio", 1], ["Papel higiénico", 1],
   ],
-  "Asado del domingo": [["Aguja vacuna", 2], ["Chorizos", 1], ["Pan flauta", 0.5], ["Vino tinto", 1]],
+  "Asado del domingo": [["Aguja vacuna", 2], ["Chorizos", 1], ["Pan flauta", 2], ["Vino tinto", 1]],
 };
 
 async function guardarListas(pagina) {
@@ -38,7 +38,7 @@ async function guardarListas(pagina) {
       guardada: new Date().toISOString(),
     }));
     const estado = { ubicacion: null, radioKm: 5, items: {}, presupuesto: null, listas: guardadas };
-    localStorage.setItem("canasta-uy", JSON.stringify({ state: estado, version: 2 }));
+    localStorage.setItem("canasta-uy", JSON.stringify({ state: estado, version: 3 }));
   }, LISTAS);
 }
 

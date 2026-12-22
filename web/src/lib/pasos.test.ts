@@ -3,44 +3,21 @@ import { describe, expect, it } from "vitest";
 import type { Generico } from "./api";
 import { cantidadInicial, paso } from "./pasos";
 
-function generico(nombre: string, unidad_base: Generico["unidad_base"], se_vende_suelto = false): Generico {
-  return {
-    producto_canonico_id: 1,
-    nombre,
-    categoria: "Almacén",
-    unidad_base,
-    se_vende_suelto,
-    comercios_con_precio: 100,
-  };
-}
+const generico = (nombre: string, se_vende_suelto: boolean) => ({ nombre, se_vende_suelto }) as Generico;
 
-describe("paso", () => {
-  it("los huevos van de a media docena", () => {
-    expect(paso(generico("Huevos", "unidad"))).toBe(6);
+describe("cuánto suma cada toque", () => {
+  it("lo que viene en envase va de a uno", () => {
+    expect(paso(generico("Aceite de girasol", false))).toBe(1);
+    expect(cantidadInicial(generico("Jabón de tocador", false))).toBe(1);
   });
 
-  it("el papel higiénico va de a paquete de 4 rollos de 30 m", () => {
-    expect(paso(generico("Papel higiénico", "m"))).toBe(120);
+  it("lo suelto va de a medio kilo", () => {
+    expect(paso(generico("Manzana", true))).toBe(0.5);
+    expect(cantidadInicial(generico("Manzana", true))).toBe(0.5);
   });
 
-  it("lo suelto y los paquetes por peso o volumen van de a medio", () => {
-    expect(paso(generico("Manzana", "kg", true))).toBe(0.5);
-    expect(paso(generico("Arroz blanco", "kg"))).toBe(0.5);
-    expect(paso(generico("Yogur", "l"))).toBe(0.5);
-  });
-
-  it("lo que se cuenta por unidad va de a uno", () => {
-    expect(paso(generico("Afeitadora", "unidad"))).toBe(1);
-  });
-});
-
-describe("cantidadInicial", () => {
-  it("el aceite arranca en una botella de 900 ml", () => {
-    expect(cantidadInicial(generico("Aceite de girasol", "l"))).toBe(0.9);
-  });
-
-  it("el resto arranca en un paso", () => {
-    expect(cantidadInicial(generico("Huevos", "unidad"))).toBe(6);
-    expect(cantidadInicial(generico("Arroz blanco", "kg"))).toBe(0.5);
+  it("el pollo entero arranca en 2 kg y se ajusta de a medio", () => {
+    expect(cantidadInicial(generico("Pollo entero", true))).toBe(2);
+    expect(paso(generico("Pollo entero", true))).toBe(0.5);
   });
 });

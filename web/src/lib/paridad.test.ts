@@ -35,7 +35,7 @@ describe.skipIf(!API)("paridad con mart.cotizar_canasta", () => {
       const pedido: PedidoCanasta = {
         items: elegidos.map((g) => ({
           producto_canonico_id: g.producto_canonico_id,
-          cantidad: Math.max(0.5, Math.round(r() * 8) / 2),
+          cantidad: g.se_vende_suelto ? Math.max(0.5, Math.round(r() * 8) / 2) : 1 + Math.floor(r() * 6),
         })),
         lat: ciudad.lat,
         lon: ciudad.lon,

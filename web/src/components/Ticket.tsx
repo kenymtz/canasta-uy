@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 
 import type { Generico, LineaCanasta, ResultadoComercio } from "../lib/api";
 import { fondoDe } from "../lib/fotos";
-import { formatoCantidad, formatoFecha, formatoKm, formatoPlata, nombreProducto } from "../lib/formato";
+import { formatoFecha, formatoKm, formatoPeso, formatoPlata, nombreProducto } from "../lib/formato";
 import { Foto } from "./Foto";
 import { Estrella } from "./Estrella";
 import { Precio } from "./Precio";
@@ -13,7 +13,7 @@ import { Precio } from "./Precio";
 function queComprar(linea: LineaCanasta, g: Generico | undefined): string {
   const producto = nombreProducto(linea.producto);
   if (g?.se_vende_suelto) {
-    return `${formatoCantidad(linea.cantidad, g.unidad_base)} de ${producto} a ${formatoPlata(linea.precio)} el kg`;
+    return `${formatoPeso(linea.cantidad)} de ${producto} a ${formatoPlata(linea.precio)} el kg`;
   }
   return `${linea.unidades} × ${producto} a ${formatoPlata(linea.precio)}`;
 }

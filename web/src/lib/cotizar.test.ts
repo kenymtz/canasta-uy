@@ -20,7 +20,7 @@ const comercios: ComercioBase[] = [
 ];
 
 function generico(id: number, nombre: string, unidad_base: Generico["unidad_base"], se_vende_suelto = false): Generico {
-  return { producto_canonico_id: id, nombre, categoria: "Almacén", unidad_base, se_vende_suelto, comercios_con_precio: 2 };
+  return { producto_canonico_id: id, nombre, categoria: "Almacén", unidad_base, se_vende_suelto, comercios_con_precio: 2, envase_min: 1, envase_max: 5 };
 }
 
 const genericos = [generico(1, "Arroz blanco", "kg"), generico(2, "Manzana", "kg", true), generico(3, "Yerba", "kg")];
@@ -35,8 +35,8 @@ const datos: DatosPrecios = {
   ],
   precios: [
     [1, 0, 60, 0], // Cerca: arroz de 1 kg a $60
-    [1, 1, 250, 3], // Cerca: arroz de 5 kg a $250, de hace 3 días
-    [1, 2, 80, 0], // Cerca: manzana a $80 el kilo
+    [1, 1, 250, 0], // Cerca: arroz de 5 kg a $250
+    [1, 2, 80, 3], // Cerca: manzana a $80 el kilo, de hace 3 días
     [2, 0, 55, 0], // Lejos: solo arroz de 1 kg a $55
   ],
 };
@@ -88,14 +88,11 @@ describe("comerciosCercanos", () => {
 });
 
 describe("cotizarCanasta", () => {
-  it("elige el paquete que sale más barato según la cantidad pedida", () => {
-    // 3 kg: tres de 1 kg ($180) le ganan a uno de 5 kg ($250)
+  it("si se piden 3 envases, son 3 del más barato", () => {
     expect(enCerca(pedido([[1, 3]])).detalle[0]).toMatchObject({ producto: "Arroz 1 kg", unidades: 3, costo: 180 });
-    // 5 kg: uno de 5 kg ($250) le gana a cinco de 1 kg ($300)
-    expect(enCerca(pedido([[1, 5]])).detalle[0]).toMatchObject({ producto: "Arroz 5 kg", unidades: 1, costo: 250 });
   });
 
-  it("los paquetes no se fraccionan y lo suelto se paga por kilo", () => {
+  it("los envases no se fraccionan y lo suelto se paga por kilo", () => {
     const cerca = enCerca(pedido([[1, 1.5], [2, 1.5]]));
     expect(cerca.detalle).toEqual([
       { generico: "Arroz blanco", producto: "Arroz 1 kg", cantidad: 1.5, unidades: 2, precio: 60, costo: 120 },
@@ -118,7 +115,7 @@ describe("cotizarCanasta", () => {
   });
 
   it("informa la fecha del precio más viejo que usó", () => {
-    expect(enCerca(pedido([[1, 5], [2, 1]])).fecha_precios).toBe("2026-06-27");
+    expect(enCerca(pedido([[1, 1], [2, 1]])).fecha_precios).toBe("2026-06-27");
   });
 
   it("compara el total con el presupuesto", () => {

@@ -77,7 +77,7 @@ def test_lo_suelto_es_proporcional(cliente, ids):
 
 
 def test_faltantes_y_cobertura_coinciden(cliente, ids):
-    r = cotizar(cliente, ids, [("Arroz blanco", 1), ("Huevos", 6), ("Yerba mate", 1)])
+    r = cotizar(cliente, ids, [("Arroz blanco", 1), ("Huevos", 1), ("Yerba mate", 1)])
     for x in r.json():
         assert x["productos_con_precio"] + len(x["faltantes"]) == x["productos_pedidos"]
 

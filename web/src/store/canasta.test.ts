@@ -10,6 +10,8 @@ const huevos: Generico = {
   unidad_base: "unidad",
   se_vende_suelto: false,
   comercios_con_precio: 400,
+  envase_min: 6,
+  envase_max: 6,
 };
 
 const aceite: Generico = { ...huevos, producto_canonico_id: 3, nombre: "Aceite de girasol", unidad_base: "l" };
@@ -31,19 +33,19 @@ describe("useCanasta", () => {
     expect(useCanasta.getState().ubicacion).toEqual(punto);
   });
 
-  it("sumar agrega el producto con su cantidad inicial y después suma de a un paso", () => {
+  it("cada toque suma un envase", () => {
     const { sumar } = useCanasta.getState();
     sumar(aceite);
-    expect(useCanasta.getState().items["Aceite de girasol"]).toBe(0.9);
+    expect(useCanasta.getState().items["Aceite de girasol"]).toBe(1);
     sumar(aceite);
-    expect(useCanasta.getState().items["Aceite de girasol"]).toBeCloseTo(1.4);
+    expect(useCanasta.getState().items["Aceite de girasol"]).toBe(2);
   });
 
   it("restar hasta cero saca el producto de la canasta", () => {
     const { sumar, restar } = useCanasta.getState();
     sumar(huevos);
     sumar(huevos);
-    expect(useCanasta.getState().items.Huevos).toBe(12);
+    expect(useCanasta.getState().items.Huevos).toBe(2);
     restar(huevos);
     restar(huevos);
     expect(useCanasta.getState().items).not.toHaveProperty("Huevos");
@@ -57,7 +59,7 @@ describe("useCanasta", () => {
     vaciar();
     expect(useCanasta.getState().items).toEqual({});
     cargarLista("Compra del mes");
-    expect(useCanasta.getState().items).toEqual({ Huevos: 6, "Aceite de girasol": 0.9 });
+    expect(useCanasta.getState().items).toEqual({ Huevos: 1, "Aceite de girasol": 1 });
   });
 
   it("guardar con un nombre que ya existe actualiza esa lista", () => {
@@ -68,7 +70,7 @@ describe("useCanasta", () => {
     guardarLista("  Compra del mes ");
     const { listas } = useCanasta.getState();
     expect(listas).toHaveLength(1);
-    expect(listas[0].items).toEqual({ Huevos: 12 });
+    expect(listas[0].items).toEqual({ Huevos: 2 });
   });
 
   it("guardar sin nombre o con la canasta vacía no hace nada", () => {
@@ -97,20 +99,40 @@ describe("useCanasta", () => {
 });
 
 describe("migrar", () => {
-  it("pasa la canasta y las listas guardadas por id (versión 1) a nombres", () => {
+  it("pasa la canasta y las listas guardadas por id (versión 1) a nombres y envases", () => {
     const v1 = {
       items: { 3: 0.9, 999: 2 }, // 999 no existía: se descarta en lugar de adivinar
       listas: [{ nombre: "Asado", items: { 3: 1.8 }, guardada: "2026-09-30T12:00:00Z" }],
       radioKm: 5,
     };
     const migrado = migrar(v1, 1);
-    expect(migrado.items).toEqual({ "Aceite de girasol": 0.9 });
-    expect(migrado.listas).toEqual([{ nombre: "Asado", items: { "Aceite de girasol": 1.8 }, guardada: "2026-09-30T12:00:00Z" }]);
+    expect(migrado.items).toEqual({ "Aceite de girasol": 1 });
+    expect(migrado.listas).toEqual([{ nombre: "Asado", items: { "Aceite de girasol": 2 }, guardada: "2026-09-30T12:00:00Z" }]);
     expect(migrado.radioKm).toBe(5);
   });
 
   it("lo guardado antes de las listas (versión 0) queda con listas vacías", () => {
-    expect(migrar({ items: { 3: 0.9 } }, 0)).toMatchObject({ items: { "Aceite de girasol": 0.9 }, listas: [] });
+    expect(migrar({ items: { 3: 0.9 } }, 0)).toMatchObject({ items: { "Aceite de girasol": 1 }, listas: [] });
+  });
+
+  it("no se rompe con lo guardado dañado", () => {
+    for (const listas of [null, "x", [null, 3]]) {
+      expect(migrar({ items: { Huevos: null, Arroz: "x" }, listas }, 2)).toEqual({ items: {}, listas: [] });
+    }
+  });
+
+  it("pasa de litros y kilos (versión 2) a envases, y deja lo suelto en kilos", () => {
+    const items = { "Arroz blanco": 0.5, Huevos: 12, "Papel higiénico": 120, "Jabón de tocador": 0.5, Manzana: 0.5, Lechuga: 2 };
+    expect(migrar({ items, listas: [{ nombre: "Mes", items, guardada: "" }] }, 2)).toEqual({
+      items: { "Arroz blanco": 1, Huevos: 2, "Papel higiénico": 1, "Jabón de tocador": 1, Manzana: 0.5, Lechuga: 2 },
+      listas: [
+        {
+          nombre: "Mes",
+          items: { "Arroz blanco": 1, Huevos: 2, "Papel higiénico": 1, "Jabón de tocador": 1, Manzana: 0.5, Lechuga: 2 },
+          guardada: "",
+        },
+      ],
+    });
   });
 });
 
