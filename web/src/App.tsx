@@ -126,7 +126,8 @@ export default function App() {
             </div>
           </section>
 
-          <div ref={panel} className="flex flex-col border-tinta max-lg:grow lg:overflow-y-auto lg:border-r-2">
+          {/* relative: sin esto, los textos para lectores de pantalla de la lista estiran toda la página */}
+          <div ref={panel} className="relative flex flex-col border-tinta max-lg:grow lg:overflow-y-auto lg:border-r-2">
             {catalogo.fase === "error" ? (
               <div className="flex flex-col items-start gap-6 px-5 py-8 lg:px-8" role="alert">
                 <h1 className="titular text-[clamp(2.25rem,10vw,3.25rem)]">No pudimos cargar los precios</h1>
@@ -167,7 +168,7 @@ export default function App() {
       )}
 
       {comprasAbiertas.current && (
-        <main hidden={!enCompras} className="flex-1 lg:min-h-0 lg:overflow-y-auto">
+        <main hidden={!enCompras} className="relative flex-1 lg:min-h-0 lg:overflow-y-auto">
           <Limite
             alternativa={
               <div className="flex flex-col items-start gap-4 px-5 py-8">
