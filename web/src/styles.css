@@ -4,7 +4,6 @@
    La góndola del súper: rosa para la pregunta, rojo tomate para la respuesta (y para el botón
    que sigue), verde botella para el texto. Rosa, manteca, celeste y menta son los fondos de los
    productos. La escala del mapa va del mismo rosa al mismo tomate.
-   El crema es solo del logo.
    El tema lo decide data-tema en <html>: lo pone un script de index.html al arrancar. */
 @theme {
   --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
@@ -24,7 +23,6 @@
   --color-celeste: #b9dcff;
   --color-menta: #c5e8b7;
   --color-botella: #12261f;
-  --color-crema: #fff3d9;
 
   --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
 }

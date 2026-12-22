@@ -302,9 +302,7 @@ Para el objetivo actual (web de compras al menor costo en Uruguay):
    y llamativo, sin "cara de IA"; aprobó el resultado y pidió fotos reales). Reemplaza el grano,
    las manchas pastel, el panel dentado, los íconos por categoría y el resaltador de los puntos
    anteriores. La idea es **la góndola del súper**: productos apoyados en un estante, precios
-   grandes y angostos con los centésimos arriba, y la estrella de oferta para el ahorro. El logo
-   (`src/assets/logo.svg`) es un carrito con "canasta" arriba y "uy" adentro, sobre crema; el ícono
-   de la pestaña lleva solo el carrito. Cada color
+   grandes y angostos con los centésimos arriba, y la estrella de oferta como logo. Cada color
    tiene un trabajo: rosa para la pregunta (portada), tomate para la respuesta y el botón que
    sigue, verde botella para el texto, y manteca, celeste y menta de fondo según la categoría.
    Letra Archivo, ancha en los títulos y angosta en los precios. Colores y clases en `src/styles.css`;

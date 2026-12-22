@@ -1,8 +1,8 @@
 import { Moon, Receipt, Sun } from "@phosphor-icons/react";
 
-import logo from "../assets/logo.svg";
 import { useTema } from "../lib/tema";
 import type { Vista } from "../lib/vistas";
+import { Estrella } from "./Estrella";
 
 export interface Paso {
   vista: Vista;
@@ -64,8 +64,9 @@ function Pasos({ pasos, actual }: { pasos: Paso[]; actual: Vista }) {
 export function Encabezado({ pasos, actual }: { pasos: Paso[]; actual: Vista }) {
   return (
     <header className="sticky -top-14 z-30 grid shrink-0 grid-cols-[1fr_auto] border-b-2 border-tinta bg-panel lg:static lg:flex lg:h-16">
-      <a href="#donde" className="flex h-14 items-center justify-self-start bg-crema px-3 sm:px-4 lg:h-auto lg:px-5">
-        <img src={logo} alt="Canasta UY" width={76} height={48} className="h-12 w-auto lg:h-13" />
+      <a href="#donde" className="flex h-14 items-center gap-2 pl-3 text-[21px] sm:pl-4 font-extrabold tracking-[-0.04em] whitespace-nowrap lg:h-auto lg:px-6">
+        <Estrella className="size-7 text-tomate" />
+        Canasta UY
       </a>
       <Pasos pasos={pasos} actual={actual} />
       <div className="flex items-center gap-1 pr-1 sm:pr-2 lg:pr-4">
