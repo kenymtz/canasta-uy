@@ -3,11 +3,11 @@ import { useMemo, useState } from "react";
 
 import type { Generico } from "../lib/api";
 import { formatoCantidad, normalizar } from "../lib/formato";
-import { fondoDe } from "../lib/envases";
+import { fondoDe } from "../lib/fotos";
 import { useCanasta } from "../store/canasta";
 import { Confirmar } from "./Confirmar";
-import { Envase } from "./Envase";
-import { botonSecundario, botonTexto, campo } from "./estilos";
+import { Foto } from "./Foto";
+import { botonSecundario, botonTexto, campo, enlace } from "./estilos";
 import { GuardarLista, MisListas } from "./MisListas";
 
 const TU_CANASTA = "Tu canasta";
@@ -28,8 +28,8 @@ function Producto({ g }: { g: Generico }) {
 
   return (
     <li className={`relative flex flex-col overflow-hidden rounded-xl border-2 ${elegido ? "border-tinta" : "border-linea"}`}>
-      <div className={`flex justify-center pt-5 ${fondoDe(g.categoria)}`}>
-        <Envase nombre={g.nombre} className="h-24" />
+      <div className={`flex justify-center pt-4 ${fondoDe(g.categoria)}`}>
+        <Foto nombre={g.nombre} className="size-28" />
       </div>
       <div className="flex flex-1 flex-col justify-between gap-2 border-t-6 border-botella p-2.5">
         <div className="px-0.5">
@@ -177,6 +177,13 @@ export function Canasta({ genericos }: { genericos: Generico[] }) {
           )}
         </div>
       )}
+
+      <p className="text-[13px] text-tinta-suave">
+        Las fotos son ilustrativas.{" "}
+        <a href={`${import.meta.env.BASE_URL}fotos.html`} className={enlace}>
+          De dónde salen
+        </a>
+      </p>
     </section>
   );
 }

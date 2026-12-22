@@ -298,18 +298,29 @@ Para el objetivo actual (web de compras al menor costo en Uruguay):
    cuadrícula que no le gustó a Augusto. Botón de tema (sol/luna): por defecto sigue al sistema; la elección se guarda en el
    navegador y un script en `index.html` la aplica antes de dibujar (sin destello). El CSS
    usa `:root[data-tema="oscuro"]` en lugar de `prefers-color-scheme`.
-   **Rediseño del 22/12/2026** (pedido de Augusto: un aire a los trabajos de la agencia
-   ++hellohello, sin copiarlos, y simple para cualquiera). Reemplaza el grano, las manchas pastel,
-   el panel dentado, los íconos por categoría y el resaltador de los puntos anteriores. Ahora:
-   blanco, negro y un solo color, el amarillo de las etiquetas de oferta, que marca la pregunta
-   (portada) y la respuesta (el comercio que conviene); títulos grandes y apretados en Geist;
-   líneas finas, sin sombras ni esquinas redondeadas. La pantalla larga pasó a **tres pasos**
-   (Dónde, Canasta, Precios) con un botón grande que dice qué sigue, y **Mis compras** aparte.
-   El paso va en la dirección (`#canasta`, `lib/vistas.ts`), así "atrás" vuelve al paso anterior.
+   **Identidad propia, 22/12/2026** (pedido de Augusto: dejar de lado ++hellohello; algo más visual
+   y llamativo, sin "cara de IA"; aprobó el resultado y pidió fotos reales). Reemplaza el grano,
+   las manchas pastel, el panel dentado, los íconos por categoría y el resaltador de los puntos
+   anteriores. La idea es **la góndola del súper**: productos apoyados en un estante, precios
+   grandes y angostos con los centésimos arriba, y la estrella de oferta como logo. Cada color
+   tiene un trabajo: rosa para la pregunta (portada), tomate para la respuesta y el botón que
+   sigue, verde botella para el texto, y manteca, celeste y menta de fondo según la categoría.
+   Letra Archivo, ancha en los títulos y angosta en los precios. Colores y clases en `src/styles.css`;
+   botones y campos en `components/estilos.ts`.
+   La web va en **tres pasos** (Dónde, Canasta, Precios) con un botón que dice qué sigue, y **Mis
+   compras** aparte. El paso va en la dirección (`#canasta`, `lib/vistas.ts`): "atrás" vuelve al
+   anterior.
+   **Zonas con más comercios**: escala de color en el mapa, que se prende y se apaga (`Mapa.tsx`).
+   Cuenta los comercios que informan precios al SIPC, no todos los negocios de la zona.
+   **Fotos de productos** (`public/productos/`, una por producto genérico y con su nombre:
+   `lib/fotos.ts`): reales y con licencia libre, con el fondo recortado. Las de almacén son en su
+   mayoría envases uruguayos de Open Food Facts y sus webs hermanas; el resto, de Amazon Berkeley Objects y Flickr. Los
+   créditos, obligatorios por la licencia, están en `public/fotos.html`. Un test avisa si un
+   producto no tiene foto o si a una foto le falta el crédito. No usar fotos de webs de
+   supermercados o marcas: tienen dueño.
    Robustez: si falla el mapa, el resto anda (`Limite.tsx`; antes quedaba la página en blanco);
    si no cargan los precios, avisa y deja reintentar (`useCatalogo.ts`); los datos guardados
-   dañados se limpian al leerlos (`sanear` y `comprasValidas`). Las clases de botones y campos
-   están en `components/estilos.ts`.
+   dañados se limpian al leerlos (`sanear` y `comprasValidas`).
 4b. ~~Web estática publicada~~ ✅ (30/09/2026): Augusto todavía no puede pagar un servidor,
    así que la web se publica gratis en **Cloudflare Pages** (https://canastauy.pages.dev; al
    principio estuvo en GitHub Pages, que ahora solo redirige a la dirección nueva).

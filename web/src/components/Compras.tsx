@@ -1,6 +1,6 @@
 import type { Ubicacion } from "../store/canasta";
 import { Cuenta } from "./Cuenta";
-import { Envase } from "./Envase";
+import { Foto } from "./Foto";
 import { MisCompras } from "./MisCompras";
 import { SumarTicket } from "./SumarTicket";
 
@@ -19,9 +19,9 @@ export function Compras({ ubicacion }: { ubicacion: Ubicacion | null }) {
             </p>
           </div>
           <div className="flex shrink-0 items-end gap-1" aria-hidden>
-            <Envase nombre="Vino tinto" className="h-24 max-sm:hidden lg:h-32" />
-            <Envase nombre="Pulpa de tomate" className="h-24 lg:h-32" />
-            <Envase nombre="Huevos" className="h-24 max-sm:hidden lg:h-32" />
+            <Foto nombre="Vino tinto" className="-mr-10 size-24 max-sm:hidden lg:size-36" />
+            <Foto nombre="Pulpa de tomate" className="size-24 lg:size-28" />
+            <Foto nombre="Huevos" className="size-24 max-sm:hidden lg:size-28" />
           </div>
         </div>
         <div className="h-2 bg-botella" />

@@ -46,6 +46,7 @@ primer día, dónde hacer las compras sin pagar de más.
 
 - **Armar la canasta** y ver en el mapa dónde sale más barata; guardarla en **Mis listas**
   para repetirla con un toque.
+- **Ver las zonas con más comercios** en el mapa, con una escala de color que se prende y se apaga.
 - **Guardar tus compras** desde el ticket: el QR de la DGI aporta comercio, fecha y total; la
   foto de la boleta, los productos (se lee en el teléfono, borrando antes los datos de pago y
   personales, y se revisa antes de guardar). **Mis compras** compara cada compra con la
@@ -140,3 +141,6 @@ docs/              contexto, fuentes, seguridad y privacidad
 
 Los precios provienen del SIPC y tienen la fecha de su última publicación, que la web muestra
 siempre. Son orientativos: verificá el precio en el comercio.
+
+Las fotos de productos son ilustrativas y tienen licencia libre (CC BY y CC BY-SA). Autores y
+fuentes: [`web/public/fotos.html`](web/public/fotos.html).

@@ -3,9 +3,9 @@ import { type CSSProperties, useMemo } from "react";
 import type { Ciudad } from "../lib/api";
 import { formatoFecha } from "../lib/formato";
 import { RADIO_MAXIMO, RADIO_MINIMO, useCanasta } from "../store/canasta";
-import { Envase } from "./Envase";
 import { campo } from "./estilos";
 import { Estrella } from "./Estrella";
+import { Foto } from "./Foto";
 
 export const PUNTO_EN_EL_MAPA = "Punto en el mapa";
 
@@ -16,34 +16,32 @@ interface Props {
 
 const alfabetico = (a: string, b: string) => a.localeCompare(b, "es");
 
+// Cada producto con su altura en el estante, para que una manzana no mida lo mismo que una botella
 const EN_EL_ESTANTE = [
-  "Yerba mate",
-  "Aceite de girasol",
-  "Huevos",
-  "Fideos semolados",
-  "Vino tinto",
-  "Banana",
-  "Detergente para vajilla",
-  "Café molido",
-  "Tomate",
-];
+  ["Yerba mate", "h-[88%]"],
+  ["Aceite de girasol", "h-full"],
+  ["Arvejas en conserva", "h-[50%]"],
+  ["Pan de molde", "h-[84%]"],
+  ["Gaseosa cola", "h-[92%]"],
+  ["Manzana", "h-[34%]"],
+  ["Cerveza", "h-[62%]"],
+] as const;
 
 /** La góndola de la portada, con el cartel de cuántos comercios se comparan. */
 function Estante({ comercios }: { comercios: number }) {
   return (
-    <div className="relative flex items-end justify-between border-b-8 border-botella px-5 lg:border-b-12 lg:px-8">
-      {EN_EL_ESTANTE.map((nombre, i) => (
-        <div
+    <div className="flex h-[clamp(8.5rem,22vh,13rem)] items-end justify-between border-b-8 border-botella px-5 lg:h-[min(14vw,20vh)] lg:border-b-12 lg:px-8">
+      {EN_EL_ESTANTE.map(([nombre, alto], i) => (
+        <Foto
           key={nombre}
+          nombre={nombre}
           style={{ "--orden": i } as CSSProperties}
-          className={`apoyar w-[14%] lg:w-[9.5%] ${i > 4 ? "max-lg:hidden" : ""}`}
-        >
-          <Envase nombre={nombre} className="block w-full" />
-        </div>
+          className={`apoyar w-auto ${alto} ${i > 2 ? "max-md:hidden" : ""}`}
+        />
       ))}
-      <Estrella className="pegar mb-3 size-19 rotate-8 text-manteca lg:mb-4 lg:size-32">
-        <p className="precio text-[26px] leading-none lg:text-[40px]">{comercios}</p>
-        <p className="text-[10px] leading-none font-bold lg:text-[14px]">comercios</p>
+      <Estrella className="pegar mb-3 size-19 shrink-0 rotate-8 text-manteca lg:mb-4 lg:size-[min(8.5vw,8rem)]">
+        <p className="precio text-[26px] leading-none lg:text-[min(2.7vw,40px)]">{comercios}</p>
+        <p className="text-[10px] leading-none font-bold lg:text-[min(0.95vw,14px)]">comercios</p>
       </Estrella>
     </div>
   );
@@ -70,7 +68,7 @@ export function Ubicacion({ ciudades, ultimoPrecio }: Props) {
 
   return (
     <>
-      <div className="sobre-color flex shrink-0 grow flex-col justify-between gap-6 overflow-hidden bg-rosa pt-8 lg:pt-[5.5vh]">
+      <div className="sobre-color flex shrink-0 grow flex-col justify-between gap-5 overflow-hidden bg-rosa pt-7 lg:pt-[4.5vh]">
         <div className="flex flex-col gap-4 px-5 lg:gap-6 lg:px-8">
           <h1 tabIndex={-1} className="titular text-[clamp(2.25rem,11.2vw,4rem)] outline-none lg:text-[clamp(3rem,min(5.6vw,8.5vh),6.5rem)]">
             ¿Dónde te sale más barata la compra?

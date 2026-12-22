@@ -135,7 +135,7 @@ export default function App() {
             ) : vista === "donde" ? (
               <>
                 <Ubicacion ciudades={ciudades} ultimoPrecio={catalogo.ultimoPrecio} />
-                <Siguiente a="canasta" texto="Elegir productos" falta={ubicacion ? null : "Elegí tu departamento para seguir"} />
+                {ubicacion && <Siguiente a="canasta" texto="Elegir productos" falta={null} />}
               </>
             ) : vista === "canasta" ? (
               <>

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es-UY">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="De dónde sale cada foto de producto de Canasta UY y con qué licencia se usa." />
+    <title>Fotos · Canasta UY</title>
+    <script>
+      // Mismo tema que la web (ver index.html)
+      (function () {
+        var tema = null;
+        try { tema = localStorage.getItem("tema"); } catch (e) {}
+        if (tema !== "claro" && tema !== "oscuro") {
+          tema = matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
+        }
+        document.documentElement.dataset.tema = tema;
+      })();
+    </script>
+    <style>
+      /* Los mismos colores que la web (src/styles.css) */
+      :root {
+        --panel: #ffffff;
+        --tinta: #12261f;
+        --tinta-suave: #52645c;
+        --rosa: #ffb3cf;
+      }
+      :root[data-tema="oscuro"] {
+        --panel: #0d1b16;
+        --tinta: #f2f6ef;
+        --tinta-suave: #a7b9ae;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--panel);
+        color: var(--tinta);
+        font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        padding: 32px 16px 64px;
+      }
+      main {
+        max-width: 680px;
+        margin: 0 auto;
+      }
+      h1 { font-size: clamp(2.75rem, 12vw, 4.5rem); font-weight: 800; line-height: 1; margin: 0 0 12px; letter-spacing: -0.05em; }
+      h2 { font-size: 1.35rem; font-weight: 800; margin: 36px 0 6px; letter-spacing: -0.03em; }
+      p, li { color: var(--tinta); }
+      .suave { color: var(--tinta-suave); font-size: 0.9rem; }
+      ul { padding-left: 1.2em; margin: 6px 0; }
+      li { margin: 3px 0; }
+      a { color: inherit; font-weight: 500; text-underline-offset: 4px; }
+      .resumen {
+        background: var(--rosa);
+        color: #12261f;
+        border-radius: 12px;
+        padding: 16px 18px;
+        margin: 18px 0 0;
+      }
+      .volver { display: inline-block; margin-bottom: 18px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="volver" href="./">← Volver a Canasta UY</a>
+      <h1>Las fotos</h1>
+      <p class="resumen">
+        Son fotos reales con licencia libre: sus autores dejan usarlas si se los nombra. Les recortamos el fondo y les
+        ajustamos la luz. Son ilustrativas: el producto más barato puede ser de otra marca. Las marcas son de sus dueños
+        y Canasta UY no tiene relación con ellas.
+      </p>
+
+      <h2>Open Food Facts</h2>
+      <p>
+        Fotos de los colaboradores de <a href="https://world.openfoodfacts.org">Open Food Facts</a>,
+        <a href="https://world.openbeautyfacts.org">Open Beauty Facts</a> y
+        <a href="https://world.openproductsfacts.org">Open Products Facts</a>, con licencia
+        <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es">CC BY-SA 3.0</a>. Nuestras versiones recortadas
+        se comparten con la misma licencia. El número es el código de barras de cada producto.
+      </p>
+      <ul>
+        <li><a href="/productos/aceite-de-girasol.webp">Aceite de girasol</a>: <a href="https://world.openfoodfacts.org/product/7730132000441">7730132000441</a></li>
+        <li><a href="/productos/aceite-de-soja.webp">Aceite de soja</a>: <a href="https://world.openfoodfacts.org/product/7730132000434">7730132000434</a></li>
+        <li><a href="/productos/agua-con-gas.webp">Agua con gas</a>: <a href="https://world.openfoodfacts.org/product/7730400001729">7730400001729</a></li>
+        <li><a href="/productos/agua-sin-gas.webp">Agua sin gas</a>: <a href="https://world.openfoodfacts.org/product/7730400000395">7730400000395</a></li>
+        <li><a href="/productos/arroz-blanco.webp">Arroz blanco</a>: <a href="https://world.openfoodfacts.org/product/7730114400016">7730114400016</a></li>
+        <li><a href="/productos/arvejas-en-conserva.webp">Arvejas en conserva</a>: <a href="https://world.openfoodfacts.org/product/7730332001040">7730332001040</a></li>
+        <li><a href="/productos/azucar.webp">Azúcar</a>: <a href="https://world.openfoodfacts.org/product/7730251000018">7730251000018</a></li>
+        <li><a href="/productos/cafe-molido.webp">Café molido</a>: <a href="https://world.openfoodfacts.org/product/7730908360106">7730908360106</a></li>
+        <li><a href="/productos/cerveza.webp">Cerveza</a>: <a href="https://world.openfoodfacts.org/product/7730452003764">7730452003764</a></li>
+        <li><a href="/productos/champu.webp">Champú</a>: <a href="https://world.openbeautyfacts.org/product/7509552843026">7509552843026</a></li>
+        <li><a href="/productos/cocoa.webp">Cocoa</a>: <a href="https://world.openfoodfacts.org/product/7730908360168">7730908360168</a></li>
+        <li><a href="/productos/crema-facial.webp">Crema facial</a>: <a href="https://world.openbeautyfacts.org/product/4005800137655">4005800137655</a></li>
+        <li><a href="/productos/desodorante-en-aerosol.webp">Desodorante en aerosol</a>: <a href="https://world.openbeautyfacts.org/product/7791293043814">7791293043814</a></li>
+        <li><a href="/productos/dulce-de-leche.webp">Dulce de leche</a>: <a href="https://world.openfoodfacts.org/product/7730406001877">7730406001877</a></li>
+        <li><a href="/productos/dulce-de-membrillo.webp">Dulce de membrillo</a>: <a href="https://world.openfoodfacts.org/product/7730124003184">7730124003184</a></li>
+        <li><a href="/productos/fideos-al-huevo.webp">Fideos al huevo</a>: <a href="https://world.openfoodfacts.org/product/7730430000136">7730430000136</a></li>
+        <li><a href="/productos/fideos-semolados.webp">Fideos semolados</a>: <a href="https://world.openfoodfacts.org/product/7730914673122">7730914673122</a></li>
+        <li><a href="/productos/frankfurters.webp">Frankfurters</a>: <a href="https://world.openfoodfacts.org/product/7730138000094">7730138000094</a></li>
+        <li><a href="/productos/gaseosa-cola.webp">Gaseosa cola</a>: <a href="https://world.openfoodfacts.org/product/7730197000622">7730197000622</a></li>
+        <li><a href="/productos/hamburguesas-de-carne.webp">Hamburguesas de carne</a>: <a href="https://world.openfoodfacts.org/product/7730138000575">7730138000575</a></li>
+        <li><a href="/productos/harina-de-maiz.webp">Harina de maíz</a>: <a href="https://world.openfoodfacts.org/product/7730354002322">7730354002322</a></li>
+        <li><a href="/productos/harina-de-trigo-000.webp">Harina de trigo 000</a>: <a href="https://world.openfoodfacts.org/product/7792180139320">7792180139320</a></li>
+        <li><a href="/productos/harina-de-trigo-0000.webp">Harina de trigo 0000</a>: <a href="https://world.openfoodfacts.org/product/7730235000171">7730235000171</a></li>
+        <li><a href="/productos/helado.webp">Helado</a>: <a href="https://world.openfoodfacts.org/product/7730105923067">7730105923067</a></li>
+        <li><a href="/productos/hipoclorito-de-sodio.webp">Hipoclorito de sodio</a>: <a href="https://world.openproductsfacts.org/product/7792389081383">7792389081383</a></li>
+        <li><a href="/productos/jamon-cocido.webp">Jamón cocido</a>: <a href="https://world.openfoodfacts.org/product/7730436000352">7730436000352</a></li>
+        <li><a href="/productos/leonesa.webp">Leonesa</a>: <a href="https://world.openfoodfacts.org/product/7730687002518">7730687002518</a></li>
+        <li><a href="/productos/margarina.webp">Margarina</a>: <a href="https://world.openfoodfacts.org/product/7893000394209">7893000394209</a></li>
+        <li><a href="/productos/mayonesa.webp">Mayonesa</a>: <a href="https://world.openfoodfacts.org/product/7730132000731">7730132000731</a></li>
+        <li><a href="/productos/mermelada-de-durazno.webp">Mermelada de durazno</a>: <a href="https://world.openfoodfacts.org/product/7730124010205">7730124010205</a></li>
+        <li><a href="/productos/pan-de-molde.webp">Pan de molde</a>: <a href="https://world.openfoodfacts.org/product/7730117008240">7730117008240</a></li>
+        <li><a href="/productos/pasta-dental.webp">Pasta dental</a>: <a href="https://world.openbeautyfacts.org/product/7891024134610">7891024134610</a></li>
+        <li><a href="/productos/pulpa-de-tomate.webp">Pulpa de tomate</a>: <a href="https://world.openfoodfacts.org/product/7730306000604">7730306000604</a></li>
+        <li><a href="/productos/repelente-en-aerosol.webp">Repelente en aerosol</a>: <a href="https://world.openproductsfacts.org/product/7790520009494">7790520009494</a></li>
+        <li><a href="/productos/repelente-en-crema-o-gel.webp">Repelente en crema o gel</a>: <a href="https://world.openbeautyfacts.org/product/7790520998934">7790520998934</a></li>
+        <li><a href="/productos/sal-fina.webp">Sal fina</a>: <a href="https://world.openfoodfacts.org/product/7730306006057">7730306006057</a></li>
+        <li><a href="/productos/te-negro-en-saquitos.webp">Té negro en saquitos</a>: <a href="https://world.openfoodfacts.org/product/7730261000046">7730261000046</a></li>
+        <li><a href="/productos/tinta.webp">Tinta</a>: <a href="https://world.openbeautyfacts.org/product/3600521188064">3600521188064</a></li>
+        <li><a href="/productos/yerba-mate.webp">Yerba mate</a>: <a href="https://world.openfoodfacts.org/product/7730241003920">7730241003920</a></li>
+        <li><a href="/productos/yogur.webp">Yogur</a>: <a href="https://world.openfoodfacts.org/product/7730922255433">7730922255433</a></li>
+      </ul>
+
+      <h2>Amazon Berkeley Objects</h2>
+      <p>
+        Fotos de Amazon.com, del conjunto
+        <a href="https://amazon-berkeley-objects.s3.amazonaws.com/index.html">Amazon Berkeley Objects</a>, armado por
+        Matthieu Guillaumin, Thomas Dideriksen, Kenan Deng, Himanshu Arora, Jasmine Collins y Jitendra Malik, con licencia
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>.
+      </p>
+      <ul>
+        <li><a href="/productos/aceite-de-maiz.webp">Aceite de maíz</a>: Happy Belly Corn Oil, 48 Fl Oz <span class="suave">(715LChFZz+L)</span></li>
+        <li><a href="/productos/afeitadora.webp">Afeitadora</a>: Solimo Male 3 blade razor with 20 cartridges <span class="suave">(91FsbD0NNVL)</span></li>
+        <li><a href="/productos/agua-en-bidon.webp">Agua en bidón</a>: Marchio Amazon – Happy Belly Spring Water, 1 gallone (128 oz) <span class="suave">(71EAPJlrhlL)</span></li>
+        <li><a href="/productos/alcohol-en-gel.webp">Alcohol en gel</a>: Solimo Hand Sanitizer with Vitamin E, 8 Fl Oz (Pack of 1) <span class="suave">(71ajaliYkBL)</span></li>
+        <li><a href="/productos/alcohol.webp">Alcohol</a>: Solimo 99% Isopropyl Alcohol For Technical Use,16 Fl Oz <span class="suave">(71aHAPNSxoL)</span></li>
+        <li><a href="/productos/algodon.webp">Algodón</a>: Solimo Cotton Balls - 100 Units <span class="suave">(71Zx1u+roQL)</span></li>
+        <li><a href="/productos/carne-picada.webp">Carne picada</a>: Fresh Brand – Ground Beef 73% Lean/27% Fat, 1 lb <span class="suave">(71gt63X-IFL)</span></li>
+        <li><a href="/productos/chorizos.webp">Chorizos</a>: Fresh Brand – Hot Italian Sausage Links, 19 oz <span class="suave">(91akXGfZb1L)</span></li>
+        <li><a href="/productos/cinta-adhesiva.webp">Cinta adhesiva</a>: Solimo First Aid Tape <span class="suave">(61FzYXIpviL)</span></li>
+        <li><a href="/productos/colonia-y-talco.webp">Colonia y talco</a>: Mama Bear Natural Baby Powder - 200 gm <span class="suave">(61MriwQ2DKL)</span></li>
+        <li><a href="/productos/curitas.webp">Curitas</a>: Solimo Flexible Fabric Adhesive Bandages - One Size, 100 count <span class="suave">(71caTGQel-L)</span></li>
+        <li><a href="/productos/detergente-para-vajilla.webp">Detergente para vajilla</a>: AmazonBasics Heavy-Duty Dishwashing Detergent, Citrus, 1077 g… <span class="suave">(516IHvB02ZL)</span></li>
+        <li><a href="/productos/galletitas-al-agua.webp">Galletitas al agua</a>: Happy Belly Original Saltine Crackers, 16 oz (Previously Solimo) <span class="suave">(71XN5R6+C1L)</span></li>
+        <li><a href="/productos/gasa-esteril.webp">Gasa estéril</a>: Xpress First Aid Kit <span class="suave">(71fKbQmsn5L)</span></li>
+        <li><a href="/productos/huevos.webp">Huevos</a>: Happy Belly Cage Free Large Brown Eggs, Grade A, 6 Count <span class="suave">(81dyYn77qNL)</span></li>
+        <li><a href="/productos/jabon-de-glicerina.webp">Jabón de glicerina</a>: 365 Everyday Value, Glycerin Soap, 4 oz <span class="suave">(81aATpiSxzL)</span></li>
+        <li><a href="/productos/jabon-de-tocador.webp">Jabón de tocador</a>: WHOLE FOODS MARKET Shea Butter Soap Bar, 8 OZ <span class="suave">(81SPC4zTdVL)</span></li>
+        <li><a href="/productos/jabon-en-polvo.webp">Jabón en polvo</a>: Presto! Laundry Detergent Powder - 2 kg <span class="suave">(716wqjXQTZL)</span></li>
+        <li><a href="/productos/manteca.webp">Manteca</a>: Happy Belly Unsalted Butter Sticks, 16 oz. (4 Four Oz. Sticks) <span class="suave">(817+DKWYw6L)</span></li>
+        <li><a href="/productos/pan-flauta.webp">Pan flauta</a>: Fresh Prepared, French Bread <span class="suave">(71P5vfk-Z0L)</span></li>
+        <li><a href="/productos/panales-para-adultos.webp">Pañales para adultos</a>: Solimo Adult Diaper Pants - 10 Count (Medium) - Waist Size 60-110 cm… <span class="suave">(71SRb89j5oL)</span></li>
+        <li><a href="/productos/panales.webp">Pañales</a>: Mama Bear Best Fit Diapers Size 2, 46 Count, White Print [Packaging… <span class="suave">(717evf0vL9L)</span></li>
+        <li><a href="/productos/papa.webp">Papa</a>: Organic Gold Potatoes, 5 lb <span class="suave">(81QPWoma3OL)</span></li>
+        <li><a href="/productos/papel-higienico.webp">Papel higiénico</a>: Presto! Ultra-Strong Toilet Paper, 4 Count <span class="suave">(816nqhe5X-L)</span></li>
+        <li><a href="/productos/pollo-entero.webp">Pollo entero</a>: 365 EVERYDAY VALUE Whole Chicken <span class="suave">(91pSHikXAuL)</span></li>
+        <li><a href="/productos/protector-solar.webp">Protector solar</a>: Solimo Sunscreen for Babies, SPF 50 Broad Spectrum, 8 Fluid Ounce <span class="suave">(71btavR0iRL)</span></li>
+        <li><a href="/productos/queso-rallado.webp">Queso rallado</a>: Happy Belly Shredded Parmesan Cheese, 6 Ounce <span class="suave">(81lqT0tBOtL)</span></li>
+        <li><a href="/productos/talco.webp">Talco</a>: 365 Everyday Value Baby Powder, 15 Oz <span class="suave">(71UrJnFhcvL)</span></li>
+        <li><a href="/productos/toallitas-femeninas.webp">Toallitas femeninas</a>: Solimo Maxi Pads with Flexi-Wings for Periods, Long Length, Super… <span class="suave">(71ZqjZ27ZoL)</span></li>
+        <li><a href="/productos/tomate.webp">Tomate</a>: Fresh Brand – Roma Tomatoes, 16 oz <span class="suave">(812+AQUrfoL)</span></li>
+        <li><a href="/productos/vino-tinto.webp">Vino tinto</a>: Cursive Malbec, Mendoza, Argentina, 750 ml <span class="suave">(61HuhUf3TfL)</span></li>
+      </ul>
+
+      <h2>Flickr</h2>
+      <p>
+        Fotos publicadas en Flickr por sus autores con licencia
+        <a href="https://creativecommons.org/licenses/by/2.0/deed.es">CC BY 2.0</a>.
+      </p>
+      <ul>
+        <li><a href="/productos/aguja-vacuna.webp">Aguja vacuna</a>: <a href="https://www.flickr.com/photos/83951909@N04/7686512952">AlisonBlair2</a></li>
+        <li><a href="/productos/banana.webp">Banana</a>: <a href="https://www.flickr.com/photos/justusbluemer/6044979567">Justus Blümer</a></li>
+        <li><a href="/productos/jabon-en-barra-para-ropa.webp">Jabón en barra para ropa</a>: <a href="https://www.flickr.com/photos/boringsoap/5094566080">Boring Soap</a></li>
+        <li><a href="/productos/lechuga.webp">Lechuga</a>: <a href="https://www.flickr.com/photos/infobunny/7372394678">poppet with a camera</a></li>
+        <li><a href="/productos/manzana.webp">Manzana</a>: <a href="https://www.flickr.com/photos/pancakeplan/5880502739">nachans</a></li>
+        <li><a href="/productos/nalga-vacuna.webp">Nalga vacuna</a>: <a href="https://www.flickr.com/photos/jasoncartwright/16057198269">Jason Cartwright</a></li>
+        <li><a href="/productos/naranja.webp">Naranja</a>: <a href="https://www.flickr.com/photos/free-stock/5416383393">Emilian Robert Vicol</a></li>
+        <li><a href="/productos/paleta-vacuna.webp">Paleta vacuna</a>: <a href="https://www.flickr.com/photos/46722918@N08/8637728891">Carnivore Locavore</a></li>
+        <li><a href="/productos/peceto.webp">Peceto</a>: <a href="https://www.flickr.com/photos/jcarbaugh/8373505117">Jeremy Carbaugh</a></li>
+        <li><a href="/productos/perfume.webp">Perfume</a>: <a href="https://www.flickr.com/photos/pavdw/16714807104">Paul VanDerWerf</a></li>
+        <li><a href="/productos/pescado-fresco.webp">Pescado fresco</a>: <a href="https://www.flickr.com/photos/miran/15732858493">Miran  Rijavec</a></li>
+        <li><a href="/productos/rueda-vacuna.webp">Rueda vacuna</a>: <a href="https://www.flickr.com/photos/46722918@N08/8637728891">Carnivore Locavore</a></li>
+        <li><a href="/productos/zapallo.webp">Zapallo</a>: <a href="https://www.flickr.com/photos/notahipster/4332346971">Stacy Spensley</a></li>
+      </ul>
+    </main>
+  </body>
+</html>

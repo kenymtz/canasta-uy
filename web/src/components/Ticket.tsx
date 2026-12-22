@@ -3,9 +3,9 @@ import { CaretDown, CheckCircle, WarningCircle } from "@phosphor-icons/react";
 import type { CSSProperties } from "react";
 
 import type { Generico, LineaCanasta, ResultadoComercio } from "../lib/api";
-import { fondoDe } from "../lib/envases";
+import { fondoDe } from "../lib/fotos";
 import { formatoCantidad, formatoFecha, formatoPlata, nombreProducto } from "../lib/formato";
-import { Envase } from "./Envase";
+import { Foto } from "./Foto";
 import { Estrella } from "./Estrella";
 import { Precio } from "./Precio";
 
@@ -34,7 +34,7 @@ function Detalle({ r, genericos, presupuesto }: PropsTicket) {
         {r.detalle.map((l) => (
           <li key={l.generico} className="flex items-center gap-3 border-b border-linea py-2">
             <span className={`flex size-13 shrink-0 items-end justify-center rounded-lg pb-1 ${fondoDe(genericos.get(l.generico)?.categoria)}`}>
-              <Envase nombre={l.generico} className="h-11" />
+              <Foto nombre={l.generico} className="size-11" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-bold">{l.generico}</span>

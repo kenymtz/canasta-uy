@@ -1,7 +1,7 @@
 import { ArrowRight } from "@phosphor-icons/react";
 
 import type { Vista } from "../lib/vistas";
-import { Envase } from "./Envase";
+import { Foto } from "./Foto";
 import { botonPrincipal } from "./estilos";
 
 interface Props {
@@ -24,7 +24,7 @@ export function Siguiente({ a, texto, falta, productos = [] }: Props) {
           {productos.length > 0 && (
             <div className="flex items-end" aria-hidden>
               {productos.slice(-5).map((nombre, i) => (
-                <Envase key={nombre} nombre={nombre} className={`aparecer h-11 ${i > 0 ? "-ml-2" : ""} ${i > 2 ? "max-sm:hidden" : ""}`} />
+                <Foto key={nombre} nombre={nombre} className={`aparecer h-11 w-auto max-w-12 ${i > 0 ? "-ml-1" : ""} ${i > 2 ? "max-sm:hidden" : ""}`} />
               ))}
             </div>
           )}
