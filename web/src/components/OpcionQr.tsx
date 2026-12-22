@@ -1,19 +1,18 @@
-import { ArrowClockwise, CheckCircle, QrCode, WarningCircle } from "@phosphor-icons/react";
+import { CheckCircle, QrCode } from "@phosphor-icons/react";
 import jsQR from "jsqr";
 import { useState } from "react";
 
-import { formatoPlata } from "../lib/formato";
+import { formatoFecha, formatoPlata } from "../lib/formato";
 import { type CompraQr, leerQrDgi } from "../lib/qrDgi";
 import { ElegirFoto } from "./ElegirFoto";
+import { botonTexto } from "./estilos";
+import { MensajeError } from "./MensajeError";
 
 type Estado =
   | { fase: "inicio" }
   | { fase: "leyendo" }
   | { fase: "leido"; compra: CompraQr }
   | { fase: "error"; mensaje: string };
-
-const botonSecundario =
-  "presionable inline-flex h-10 items-center gap-1.5 rounded-control border border-linea bg-ticket px-3 text-sm font-medium text-tinta hover:border-tinta-suave";
 
 /** Busca un QR en la foto, en el navegador: la imagen no se manda a ningún lado. */
 async function leerQrDeFoto(archivo: File): Promise<string | null> {
@@ -30,33 +29,28 @@ async function leerQrDeFoto(archivo: File): Promise<string | null> {
   return jsQR(ctx.getImageData(0, 0, ancho, alto).data, ancho, alto)?.data ?? null;
 }
 
-function fecha(iso: string) {
-  const [anio, mes, dia] = iso.split("-");
-  return `${dia}/${mes}/${anio}`;
-}
-
 /** Mini ticket de ejemplo: los productos borroneados y el QR resaltado, que es lo único que se lee. */
 function TicketEjemplo() {
   return (
     <figure className="flex w-32 shrink-0 flex-col items-center gap-2 sm:w-36" aria-label="Ejemplo: el código QR está al pie del ticket">
-      <div className="ticket-sombra w-full -rotate-2">
-        <div className="ticket flex flex-col gap-1.5 px-3 pt-3" aria-hidden>
+      <div className="w-full">
+        <div className="ticket flex flex-col gap-1.5 bg-fondo px-3 pt-3" aria-hidden>
           <div className="h-2 w-16 rounded-full bg-tinta/70" />
           <div className="h-1.5 w-20 rounded-full bg-linea" />
-          <div className="ticket-corte my-1" />
+          <div className="my-1 border-t border-linea" />
           {[18, 14, 20, 12].map((ancho, i) => (
             <div key={i} className="flex justify-between opacity-60 blur-[1.2px]">
               <div className="h-1.5 rounded-full bg-tinta-suave" style={{ width: `${ancho * 4}px` }} />
               <div className="h-1.5 w-5 rounded-full bg-tinta-suave" />
             </div>
           ))}
-          <div className="ticket-corte my-1" />
-          <div className="mx-auto mt-1 mb-1 rounded-md p-0.5 text-tinta ring-2 ring-acento ring-offset-2 ring-offset-ticket">
+          <div className="my-1 border-t border-linea" />
+          <div className="mx-auto mt-1 mb-1 p-0.5 bg-acento text-[#0a0a0a]">
             <QrCode size={52} weight="regular" />
           </div>
         </div>
       </div>
-      <figcaption className="text-center text-[12px] leading-tight font-medium text-acento">Solo este código</figcaption>
+      <figcaption className="text-center text-[12px] leading-tight font-medium">Solo este código</figcaption>
     </figure>
   );
 }
@@ -88,7 +82,7 @@ export function OpcionQr({ onLeido }: { onLeido: (compra: CompraQr) => void }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-start gap-4">
-        <p className="min-w-0 flex-1 text-[14px] leading-snug text-tinta-suave">
+        <p className="min-w-0 flex-1 text-[15px] leading-snug">
           Escaneá el QR que está al pie del ticket. Nos dice en qué comercio compraste, cuándo y cuánto gastaste, y
           lo guardamos en tus compras.
         </p>
@@ -96,15 +90,15 @@ export function OpcionQr({ onLeido }: { onLeido: (compra: CompraQr) => void }) {
       </div>
 
       {estado.fase === "leido" ? (
-        <div className="imprimir flex flex-col gap-3" aria-live="polite">
-          <p className="flex items-center gap-1.5 text-[14px] font-semibold text-acento">
+        <div className="aparecer flex flex-col gap-3" aria-live="polite">
+          <p className="flex items-center gap-1.5 text-[14px] font-semibold text-baja">
             <CheckCircle size={18} weight="fill" aria-hidden />
             Leímos tu {estado.compra.tipo}
           </p>
           <dl className="grid grid-cols-3 gap-2 text-[13px]">
             {[
               ["Comercio (RUC)", estado.compra.ruc],
-              ["Fecha", fecha(estado.compra.fecha)],
+              ["Fecha", formatoFecha(estado.compra.fecha)],
               ["Total", formatoPlata(estado.compra.monto)],
             ].map(([etiqueta, valor]) => (
               <div key={etiqueta} className="flex flex-col gap-0.5">
@@ -113,12 +107,9 @@ export function OpcionQr({ onLeido }: { onLeido: (compra: CompraQr) => void }) {
               </div>
             ))}
           </dl>
-          <div>
-            <button type="button" className={botonSecundario} onClick={() => setEstado({ fase: "inicio" })}>
-              <ArrowClockwise size={18} aria-hidden />
-              Escanear otro
-            </button>
-          </div>
+          <button type="button" className={`${botonTexto} -ml-2 self-start`} onClick={() => setEstado({ fase: "inicio" })}>
+            Escanear otro
+          </button>
         </div>
       ) : (
         <div className="flex flex-col gap-2">
@@ -128,12 +119,7 @@ export function OpcionQr({ onLeido }: { onLeido: (compra: CompraQr) => void }) {
             onArchivo={alElegirFoto}
           />
           <p className="text-[12.5px] leading-snug text-tinta-suave">También sirve una captura de pantalla del QR.</p>
-          {estado.fase === "error" && (
-            <p className="flex gap-1.5 text-[13px] leading-snug text-alerta" role="alert">
-              <WarningCircle size={16} className="mt-px shrink-0" aria-hidden />
-              {estado.mensaje}
-            </p>
-          )}
+          {estado.fase === "error" && <MensajeError>{estado.mensaje}</MensajeError>}
         </div>
       )}
     </div>

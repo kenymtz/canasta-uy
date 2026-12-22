@@ -16,7 +16,7 @@ vi.mock("../lib/nube", () => ({
   },
 }));
 
-const { useCompras } = await import("./compras");
+const { comprasValidas, useCompras } = await import("./compras");
 const { nube } = await import("../lib/nube");
 
 function compra(id: string, fecha = "2026-09-30"): Compra {
@@ -71,5 +71,13 @@ describe("useCompras con cuenta", () => {
     await useCompras.getState().entrar(ana);
     expect(ids()).toEqual(["t1"]);
     expect(useCompras.getState().errorNube).toBe("No pudimos traer tus compras de la cuenta.");
+  });
+});
+
+describe("comprasValidas", () => {
+  it("descarta las compras dañadas y conserva las demás", () => {
+    expect(comprasValidas(null)).toEqual([]);
+    expect(comprasValidas({ compras: "roto" })).toEqual([]);
+    expect(comprasValidas({ compras: [compra("a"), null, { id: "b" }] })).toEqual([compra("a")]);
   });
 });

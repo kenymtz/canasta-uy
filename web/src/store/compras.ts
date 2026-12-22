@@ -19,6 +19,16 @@ interface EstadoCompras {
   salir: () => void;
 }
 
+/** Descarta las compras dañadas en lugar de romper la web (ver sanear en canasta.ts). */
+export function comprasValidas(guardado: unknown): Compra[] {
+  const compras = (guardado as { compras?: unknown } | null | undefined)?.compras;
+  if (!Array.isArray(compras)) return [];
+  return compras.filter(
+    (c) =>
+      typeof c?.id === "string" && typeof c.fecha === "string" && Number.isFinite(c.total) && Array.isArray(c.productos),
+  );
+}
+
 // localStorage no existe fuera del navegador (por ejemplo, en los tests)
 const almacenamiento = createJSONStorage(() =>
   typeof localStorage !== "undefined"
@@ -76,6 +86,7 @@ export const useCompras = create<EstadoCompras>()(
       version: 1,
       // Solo las compras se guardan en el navegador; la sesión la maneja Supabase
       partialize: ({ compras }) => ({ compras }),
+      merge: (guardado, actual) => ({ ...actual, compras: comprasValidas(guardado) }),
     },
   ),
 );

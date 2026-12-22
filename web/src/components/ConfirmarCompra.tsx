@@ -1,13 +1,15 @@
-import { Camera, FloppyDisk, MagnifyingGlass, QrCode, Storefront, WarningCircle } from "@phosphor-icons/react";
+import { MagnifyingGlass, WarningCircle } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
 
 import { api, type Comercio } from "../lib/api";
 import type { ProductoBoleta } from "../lib/boleta";
 import { type Compra, type ComercioCompra, comercioSugerido, idCompra } from "../lib/compras";
-import { formatoPlata, normalizar } from "../lib/formato";
+import { formatoFecha, formatoPlata, normalizar } from "../lib/formato";
 import type { CompraQr } from "../lib/qrDgi";
 import type { Ubicacion } from "../store/canasta";
 import { useCompras } from "../store/compras";
+import { botonPrincipal, botonTexto, campo, enlace } from "./estilos";
+import { MensajeError } from "./MensajeError";
 
 export interface Borrador {
   qr: CompraQr | null;
@@ -21,12 +23,6 @@ interface Props {
   onGuardada: (compra: Compra) => void;
   onDescartar: () => void;
 }
-
-const botonPrincipal =
-  "presionable inline-flex h-11 items-center gap-2 rounded-control bg-acento px-4 text-[15px] font-semibold text-sobre-acento disabled:opacity-50";
-const botonSecundario =
-  "presionable inline-flex h-10 items-center gap-1.5 rounded-control border border-linea bg-ticket px-3 text-sm font-medium text-tinta hover:border-tinta-suave";
-const enlace = "presionable inline-flex items-center gap-1 font-medium text-acento underline underline-offset-2";
 
 const RADIO_COMERCIOS_KM = 15;
 const VISIBLES = 6;
@@ -82,9 +78,11 @@ function ElegirComercio({
 
   if (!ubicacion) {
     return (
-      <p className="text-[13px] leading-snug text-tinta-suave">
-        Elegí tu ciudad arriba, en <strong className="font-medium text-tinta">Dónde estás</strong>, y te mostramos los
-        comercios cercanos para que marques dónde compraste. También podés guardarla sin comercio.
+      <p className="text-[14px] leading-snug">
+        <a href="#donde" className={enlace}>
+          Elegí tu ciudad
+        </a>{" "}
+        y te mostramos los comercios cercanos para que marques dónde compraste. También podés guardarla sin comercio.
       </p>
     );
   }
@@ -92,11 +90,11 @@ function ElegirComercio({
   const opcion = (id: string, activo: boolean, titulo: string, detalle: string | null, alElegir: () => void) => (
     <label
       key={id}
-      className={`presionable flex cursor-pointer items-start gap-2.5 rounded-control border px-3 py-2 ${
-        activo ? "border-acento bg-acento-suave" : "border-linea bg-ticket hover:border-tinta-suave"
+      className={`flex cursor-pointer items-start gap-3 border px-3 py-3 ${
+        activo ? "border-tinta bg-fondo" : "border-linea hover:border-tinta"
       }`}
     >
-      <input type="radio" name="comercio-compra" checked={activo} onChange={alElegir} className="mt-1 accent-[var(--color-acento)]" />
+      <input type="radio" name="comercio-compra" checked={activo} onChange={alElegir} className="mt-1 accent-tinta" />
       <span className="min-w-0">
         <span className="block text-[14px] leading-snug font-medium">{titulo}</span>
         {detalle && <span className="block text-[12.5px] text-tinta-suave">{detalle}</span>}
@@ -106,7 +104,7 @@ function ElegirComercio({
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium text-tinta-suave">¿En qué comercio?</legend>
+      <legend className="mb-2 text-[15px] font-medium">¿En qué comercio?</legend>
       <div className="relative">
         <MagnifyingGlass size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-tinta-suave" aria-hidden />
         <input
@@ -115,7 +113,7 @@ function ElegirComercio({
           onChange={(e) => setBusqueda(e.target.value)}
           placeholder="Buscar por nombre o dirección"
           aria-label="Buscar comercio"
-          className="h-10 w-full rounded-control border border-linea bg-ticket pr-3 pl-9 text-[14px] outline-none focus-visible:border-acento"
+          className={`${campo} pl-10`}
         />
       </div>
       {visibles.map((c) =>
@@ -171,18 +169,15 @@ export function ConfirmarCompra({ borrador, ubicacion, onIrA, onGuardada, onDesc
   }
 
   return (
-    <div className="imprimir flex flex-col gap-4 rounded-caja border border-acento/40 bg-panel p-4" aria-live="polite">
-      <div className="flex items-center gap-2">
-        <Storefront size={20} className="text-acento" aria-hidden />
-        <h3 className="text-[15px] font-semibold">Tu compra</h3>
-      </div>
+    <div className="aparecer flex flex-col gap-5 border border-tinta p-4 sm:p-6" aria-live="polite">
+      <h3 className="text-[22px] font-semibold tracking-[-0.03em]">Tu compra</h3>
 
       <dl className="grid grid-cols-3 gap-2 text-[13px]">
         <div className="flex flex-col gap-0.5">
           <dt className="text-tinta-suave">Fecha</dt>
           <dd>
             {qr ? (
-              <span className="numeros font-medium">{fecha.split("-").reverse().join("/")}</span>
+              <span className="numeros font-medium">{formatoFecha(fecha)}</span>
             ) : (
               <input
                 type="date"
@@ -190,7 +185,7 @@ export function ConfirmarCompra({ borrador, ubicacion, onIrA, onGuardada, onDesc
                 max={hoy()}
                 onChange={(e) => e.target.value && setFechaManual(e.target.value)}
                 aria-label="Fecha de la compra"
-                className="numeros h-8 w-full rounded-[8px] border border-linea bg-ticket px-1.5 text-[13px]"
+                className="numeros h-10 w-full border border-linea bg-panel px-1.5 text-[14px]"
               />
             )}
           </dd>
@@ -201,7 +196,7 @@ export function ConfirmarCompra({ borrador, ubicacion, onIrA, onGuardada, onDesc
         </div>
         <div className="flex flex-col gap-0.5">
           <dt className="text-tinta-suave">Productos</dt>
-          <dd className="numeros font-medium">{productos ? productos.length : "—"}</dd>
+          <dd className="numeros font-medium">{productos ? productos.length : "Sin detalle"}</dd>
         </div>
       </dl>
 
@@ -217,7 +212,6 @@ export function ConfirmarCompra({ borrador, ubicacion, onIrA, onGuardada, onDesc
       )}
       {!productos && (
         <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] leading-snug text-tinta-suave">
-          <Camera size={16} aria-hidden />
           ¿Querés registrar también qué compraste?
           <button type="button" className={enlace} onClick={() => onIrA("boleta")}>
             Leé la boleta
@@ -226,7 +220,6 @@ export function ConfirmarCompra({ borrador, ubicacion, onIrA, onGuardada, onDesc
       )}
       {!qr && (
         <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] leading-snug text-tinta-suave">
-          <QrCode size={16} aria-hidden />
           Con el QR del ticket tomamos la fecha y el total exactos.
           <button type="button" className={enlace} onClick={() => onIrA("qr")}>
             Escanealo
@@ -237,18 +230,13 @@ export function ConfirmarCompra({ borrador, ubicacion, onIrA, onGuardada, onDesc
       <ElegirComercio ubicacion={ubicacion} elegido={comercio} onElegir={setComercio} />
 
       {faltaComercio && <p className="text-[13px] text-tinta-suave">Marcá el comercio para guardarla.</p>}
-      {repetida && (
-        <p className="text-[13px] font-medium text-alerta" role="alert">
-          Este ticket ya está en tus compras.
-        </p>
-      )}
+      {repetida && <MensajeError>Este ticket ya está en tus compras.</MensajeError>}
 
       <div className="flex flex-wrap gap-2">
         <button type="button" className={botonPrincipal} onClick={alGuardar} disabled={repetida || faltaComercio}>
-          <FloppyDisk size={18} weight="bold" aria-hidden />
           Guardar en Mis compras
         </button>
-        <button type="button" className={botonSecundario} onClick={onDescartar}>
+        <button type="button" className={`${botonTexto} h-12`} onClick={onDescartar}>
           Descartar
         </button>
       </div>

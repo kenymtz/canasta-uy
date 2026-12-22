@@ -63,16 +63,21 @@ for (const pantalla of PANTALLAS) {
     await guardarListas(pagina);
     await pagina.reload({ waitUntil: "networkidle" });
     await pagina.getByLabel("Departamento").selectOption(pantalla.ciudad);
+    await pagina.getByRole("link", { name: "Elegir productos" }).click();
     await pagina.getByRole("button", { name: /^Compra del mes/ }).click();
+    await pagina.getByRole("link", { name: "Ver dónde conviene" }).click();
     await pagina.getByRole("article", { name: /Ticket de/ }).waitFor({ timeout: 15000 });
     await pagina.waitForTimeout(1500); // que terminen de cargar los mosaicos del mapa
 
     const base = `${salida}/${pantalla.nombre}-${tema === "light" ? "claro" : "oscuro"}`;
-    await pagina.getByRole("article", { name: /Ticket de/ }).screenshot({ path: `${base}-ticket.png` });
-    // Tocar botones desplaza la página: se vuelve arriba para ver el mapa
+    await pagina.getByRole("article", { name: /Ticket de/ }).screenshot({
+      path: `${base}-ticket.png`,
+      style: "nav { position: static !important }", // si no, la barra de pasos tapa el total
+    });
+    // Sacar la captura del ticket desplaza la página: se vuelve arriba para ver el mapa
     await pagina.evaluate(() => {
       window.scrollTo(0, 0);
-      document.querySelector("aside")?.scrollTo(0, 0); // en escritorio el panel tiene su propio scroll
+      document.querySelector("main > div")?.scrollTo(0, 0); // en escritorio el panel tiene su propio scroll
     });
     await pagina.waitForTimeout(300);
     await pagina.screenshot({ path: `${base}.png` });
@@ -112,11 +117,12 @@ for (const pantalla of PANTALLAS) {
     ];
     localStorage.setItem("canasta-uy-compras", JSON.stringify({ state: { compras }, version: 1 }));
   });
+  await pagina.goto(`${url}/#compras`);
   await pagina.reload({ waitUntil: "networkidle" });
-  const mis = pagina.getByRole("region", { name: "Mis compras" });
+  const mis = pagina.getByRole("region", { name: "Tu historial" });
   await mis.getByRole("button").first().click(); // abre la compra más nueva
   await pagina.waitForTimeout(300);
-  await mis.screenshot({ path: `${salida}/celular-claro-compras.png` });
+  await mis.screenshot({ path: `${salida}/celular-claro-compras.png`, style: "section { padding: 20px }" });
   console.log("captura:", `${salida}/celular-claro-compras.png`);
   await contexto.close();
 }

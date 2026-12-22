@@ -1,10 +1,7 @@
 import { Camera, ImageSquare } from "@phosphor-icons/react";
 import { useRef } from "react";
 
-const botonPrincipal =
-  "presionable inline-flex h-11 items-center gap-2 rounded-control bg-acento px-4 text-[15px] font-semibold text-sobre-acento disabled:opacity-50";
-const botonSecundario =
-  "presionable inline-flex h-11 items-center gap-1.5 rounded-control border border-linea bg-ticket px-3.5 text-[15px] font-medium text-tinta hover:border-tinta-suave disabled:opacity-50";
+import { botonPrincipal, botonSecundario } from "./estilos";
 
 interface Props {
   /** Texto del botón de la cámara, por ejemplo "Escanear el QR" */
@@ -53,10 +50,10 @@ export function ElegirFoto({ sacar, onArchivo, deshabilitado = false }: Props) {
         onChange={(e) => alElegir(e.currentTarget)}
       />
       <button type="button" className={botonPrincipal} disabled={deshabilitado} onClick={() => camara.current?.click()}>
-        <Camera size={20} weight="bold" aria-hidden />
+        <Camera size={20} aria-hidden />
         {sacar}
       </button>
-      <button type="button" className={botonSecundario} disabled={deshabilitado} onClick={() => galeria.current?.click()}>
+      <button type="button" className={`${botonSecundario} h-12`} disabled={deshabilitado} onClick={() => galeria.current?.click()}>
         <ImageSquare size={20} aria-hidden />
         Subir una foto
       </button>

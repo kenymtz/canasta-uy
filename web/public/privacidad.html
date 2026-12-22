@@ -20,27 +20,20 @@
     <style>
       /* Los mismos colores que la web (src/styles.css) */
       :root {
-        --fondo: #e7ecea;
-        --ticket: #fbfcfb;
-        --tinta: #14201b;
-        --tinta-suave: #56645e;
-        --linea: #d3dcd8;
-        --acento: #167a4f;
-        --acento-suave: #e2f2e9;
+        --panel: #ffffff;
+        --tinta: #0a0a0a;
+        --tinta-suave: #5c5c5c;
+        --acento: #ffe01a;
       }
       :root[data-tema="oscuro"] {
-        --fondo: #0d1311;
-        --ticket: #19221f;
-        --tinta: #e4ebe8;
-        --tinta-suave: #9aa9a3;
-        --linea: #2b3733;
-        --acento: #4cc38a;
-        --acento-suave: #173a2a;
+        --panel: #0a0a0a;
+        --tinta: #f5f5f4;
+        --tinta-suave: #a3a3a0;
       }
       * { box-sizing: border-box; }
       body {
         margin: 0;
-        background: var(--fondo);
+        background: var(--panel);
         color: var(--tinta);
         font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         padding: 32px 16px 64px;
@@ -48,22 +41,18 @@
       main {
         max-width: 680px;
         margin: 0 auto;
-        background: var(--ticket);
-        border: 1px solid var(--linea);
-        border-radius: 14px;
-        padding: 28px 24px;
       }
-      h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 4px; letter-spacing: -0.01em; }
-      h2 { font-size: 1.05rem; margin: 28px 0 6px; }
+      h1 { font-size: clamp(2.75rem, 12vw, 4.5rem); font-weight: 600; line-height: 1; margin: 0 0 12px; letter-spacing: -0.05em; }
+      h2 { font-size: 1.35rem; font-weight: 600; margin: 36px 0 6px; letter-spacing: -0.03em; }
       p, li { color: var(--tinta); }
       .suave { color: var(--tinta-suave); font-size: 0.9rem; }
       ul { padding-left: 1.2em; margin: 6px 0; }
       li { margin: 3px 0; }
-      a { color: var(--acento); font-weight: 500; text-underline-offset: 2px; }
+      a { color: inherit; font-weight: 500; text-underline-offset: 4px; }
       .resumen {
-        background: var(--acento-suave);
-        border-radius: 10px;
-        padding: 12px 14px;
+        background: var(--acento);
+        color: #0a0a0a;
+        padding: 16px 18px;
         margin: 18px 0 0;
       }
       .volver { display: inline-block; margin-bottom: 18px; }

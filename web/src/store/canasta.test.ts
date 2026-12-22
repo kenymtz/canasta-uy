@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import type { Generico } from "../lib/api";
-import { migrar, useCanasta } from "./canasta";
+import { migrar, sanear, useCanasta } from "./canasta";
 
 const huevos: Generico = {
   producto_canonico_id: 10,
@@ -105,5 +105,23 @@ describe("quitar", () => {
     useCanasta.setState({ items: { Frutilla: 1, Huevos: 6 } });
     useCanasta.getState().quitar(["Frutilla"]);
     expect(useCanasta.getState().items).toEqual({ Huevos: 6 });
+  });
+});
+
+describe("sanear", () => {
+  const vacio = { ubicacion: null, radioKm: 5, items: {}, presupuesto: null, listas: [] };
+
+  it("con datos dañados arranca de cero en lugar de fallar", () => {
+    for (const roto of [null, undefined, "texto", [], { items: null, listas: null, ubicacion: { departamento: "Salto" }, radioKm: "x" }]) {
+      expect(sanear(roto)).toEqual(vacio);
+    }
+  });
+
+  it("conserva lo sano y descarta solo lo roto", () => {
+    const ubicacion = { departamento: "Salto", ciudad: "Salto", lat: -31.38, lon: -57.96 };
+    const lista = { nombre: "Asado", items: { Chorizos: 1 }, guardada: "2026-09-30" };
+    expect(
+      sanear({ ubicacion, radioKm: 99, items: { Huevos: 6, Arroz: null, Sal: -1 }, presupuesto: 500, listas: [lista, null, { items: {} }] }),
+    ).toEqual({ ubicacion, radioKm: 20, items: { Huevos: 6 }, presupuesto: 500, listas: [lista] });
   });
 });

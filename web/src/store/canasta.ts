@@ -45,6 +45,10 @@ interface EstadoCanasta {
   setPresupuesto: (monto: number | null) => void;
 }
 
+export const RADIO_MINIMO = 1;
+export const RADIO_MAXIMO = 20;
+const RADIO_INICIAL = 5;
+
 // Evita arrastrar errores de coma flotante (0,1 + 0,2 = 0,30000000000000004)
 const redondear = (n: number) => Math.round(n * 1000) / 1000;
 
@@ -55,9 +59,9 @@ const redondear = (n: number) => Math.round(n * 1000) / 1000;
 export function migrar(guardado: unknown, version: number): Partial<EstadoCanasta> {
   const estado = { listas: [], ...(guardado as object) } as Partial<EstadoCanasta>;
   if (version < 2) {
-    const aNombres = (items: Items = {}): Items =>
+    const aNombres = (items?: Items | null): Items =>
       Object.fromEntries(
-        Object.entries(items)
+        Object.entries(items ?? {})
           .filter(([id]) => NOMBRES_VERSION_1[Number(id)])
           .map(([id, cantidad]) => [NOMBRES_VERSION_1[Number(id)], cantidad]),
       );
@@ -65,6 +69,35 @@ export function migrar(guardado: unknown, version: number): Partial<EstadoCanast
     estado.listas = (estado.listas ?? []).map((l) => ({ ...l, items: aNombres(l.items) }));
   }
   return estado;
+}
+
+const esObjeto = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const esPositivo = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v > 0;
+
+function itemsValidos(v: unknown): Items {
+  if (!esObjeto(v)) return {};
+  return Object.fromEntries(Object.entries(v).filter((e): e is [string, number] => esPositivo(e[1])));
+}
+
+/**
+ * Lo guardado en el navegador puede estar dañado (otra versión, una extensión, un corte a
+ * mitad de camino). Se queda con lo que sirve; con un solo dato roto, antes no abría la web.
+ */
+export function sanear(guardado: unknown) {
+  const g = esObjeto(guardado) ? guardado : {};
+  const u = g.ubicacion;
+  return {
+    ubicacion:
+      esObjeto(u) && Number.isFinite(u.lat) && Number.isFinite(u.lon)
+        ? { departamento: String(u.departamento ?? ""), ciudad: String(u.ciudad ?? ""), lat: Number(u.lat), lon: Number(u.lon) }
+        : null,
+    radioKm: esPositivo(g.radioKm) ? Math.min(Math.max(Math.round(g.radioKm), RADIO_MINIMO), RADIO_MAXIMO) : RADIO_INICIAL,
+    items: itemsValidos(g.items),
+    presupuesto: esPositivo(g.presupuesto) ? g.presupuesto : null,
+    listas: (Array.isArray(g.listas) ? g.listas : [])
+      .filter((l) => esObjeto(l) && typeof l.nombre === "string" && l.nombre !== "")
+      .map((l): Lista => ({ nombre: l.nombre, items: itemsValidos(l.items), guardada: String(l.guardada ?? "") })),
+  };
 }
 
 // localStorage no existe fuera del navegador (por ejemplo, en los tests)
@@ -78,7 +111,7 @@ export const useCanasta = create<EstadoCanasta>()(
   persist(
     (set) => ({
       ubicacion: null,
-      radioKm: 5,
+      radioKm: RADIO_INICIAL,
       items: {},
       presupuesto: null,
       listas: [],
@@ -134,6 +167,7 @@ export const useCanasta = create<EstadoCanasta>()(
       storage: almacenamiento,
       version: 2,
       migrate: (guardado, version) => migrar(guardado, version) as EstadoCanasta,
+      merge: (guardado, actual) => ({ ...actual, ...sanear(guardado) }),
     },
   ),
 );

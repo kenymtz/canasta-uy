@@ -1,140 +1,120 @@
 @import "tailwindcss";
 
-/* ─── Tokens ────────────────────────────────────────────────────────────────
-   El tema lo decide el atributo data-tema de <html> (claro u oscuro): lo pone un script al
-   arrancar según tu elección guardada o, si no elegiste, según tu sistema.
-   Neutros fríos con un toque verde y un único acento ("ahorro"). El papel del ticket es
-   un poco más claro que el fondo para que el ticket se despegue sin sombras pesadas. */
+/* ─── Colores y letra ───────────────────────────────────────────────────────
+   Blanco, negro y un solo color: el amarillo de las etiquetas de oferta. El amarillo marca
+   dos cosas, la pregunta (portada) y la respuesta (el comercio que conviene). Sin sombras,
+   degradados ni esquinas redondeadas.
+   El tema lo decide data-tema en <html>: lo pone un script de index.html al arrancar. */
 @theme {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
 
-  --color-fondo: #e7ecea;
-  --color-panel: #f1f4f3;
-  --color-ticket: #fbfcfb;
-  --color-tinta: #14201b;
-  --color-tinta-suave: #56645e;
-  --color-linea: #d3dcd8;
-  --color-acento: #167a4f;
-  --color-acento-suave: #e2f2e9; /* 4,6:1 con el acento: contraste AA */
-  --color-sobre-acento: #f6fbf8;
-  --color-alerta: #a3401f;
-
-  --radius-caja: 14px;
-  --radius-control: 10px;
+  --color-fondo: #ececea;
+  --color-panel: #ffffff;
+  --color-tinta: #0a0a0a;
+  --color-tinta-suave: #5c5c5c;
+  --color-linea: #d6d6d4;
+  --color-acento: #ffe01a;
+  --color-baja: #0b7038;
+  --color-alerta: #b3261e;
 
   --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-:root[data-tema="oscuro"] {
-  --color-fondo: #0d1311;
-  --color-panel: #121a17;
-  --color-ticket: #19221f;
-  --color-tinta: #e4ebe8;
-  --color-tinta-suave: #9aa9a3;
-  --color-linea: #2b3733;
-  --color-acento: #4cc38a;
-  --color-acento-suave: #173a2a;
-  --color-sobre-acento: #06140d;
-  --color-alerta: #f08a64;
-  color-scheme: dark; /* selectores, barras de scroll y demás controles nativos, en oscuro */
 }
 
 :root {
   color-scheme: light;
 }
 
+:root[data-tema="oscuro"] {
+  --color-fondo: #1a1a1a;
+  --color-panel: #0a0a0a;
+  --color-tinta: #f5f5f4;
+  --color-tinta-suave: #a3a3a0;
+  --color-linea: #333332;
+  --color-baja: #5fd48f;
+  --color-alerta: #ff8b78;
+  color-scheme: dark;
+}
+
+/* Sobre el amarillo la letra es negra siempre, también en modo oscuro */
+.sobre-amarillo {
+  --color-tinta: #0a0a0a;
+  --color-tinta-suave: #4a4636;
+  --color-linea: #0a0a0a40;
+  --color-alerta: #8f1a12;
+  background: var(--color-acento);
+  color: var(--color-tinta);
+}
+
 body {
-  background: var(--color-fondo);
+  background: var(--color-panel);
   color: var(--color-tinta);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Precios: números de ancho fijo para que las columnas queden alineadas como en un ticket */
+:focus-visible {
+  outline: 2px solid var(--color-tinta);
+  outline-offset: 2px;
+}
+
+/* Títulos: grandes y apretados */
+.titular {
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.94;
+  text-wrap: balance;
+}
+
+/* Precios: números de ancho fijo para que las columnas queden alineadas */
 .numeros {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
 /* ─── Ticket ────────────────────────────────────────────────────────────────
-   Borde inferior dentado con dos capas de máscara: un rectángulo que cubre todo menos la
-   franja de abajo, y una fila de triángulos que la completa. La sombra va en el contenedor
-   (.ticket-sombra) porque la máscara recortaría una box-shadow. */
-.ticket-sombra {
-  filter: drop-shadow(0 10px 22px rgb(20 32 27 / 0.12));
-}
-
-:root[data-tema="oscuro"] .ticket-sombra {
-  filter: drop-shadow(0 10px 22px rgb(0 0 0 / 0.35));
-}
-
+   Borde de abajo dentado, como papel cortado: un rectángulo que cubre todo menos la última
+   franja y una fila de triángulos que la completa. */
 .ticket {
-  --diente: 14px;
-  background: var(--color-ticket);
-  border-radius: var(--radius-caja) var(--radius-caja) 0 0;
-  padding-bottom: calc(var(--diente) / 2 + 12px);
-  /* El total animado (NumberFlow) deja márgenes invisibles a los costados para la animación
-     de los dígitos; sin esto, en el celular aparece un scroll horizontal de 10-15 px */
-  overflow-x: clip;
+  --diente: 16px;
+  padding-bottom: calc(var(--diente) / 2);
+  overflow-x: clip; /* los dígitos animados del total dejan márgenes invisibles a los costados */
   mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - var(--diente) / 2) no-repeat,
     conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom /
       var(--diente) calc(var(--diente) / 2) repeat-x;
 }
 
-.ticket-corte {
-  border-top: 1.5px dashed var(--color-linea);
-}
-
-/* ─── Interacción ───────────────────────────────────────────────────────── */
+/* ─── Movimiento ────────────────────────────────────────────────────────────── */
 .presionable {
-  transition: transform 160ms var(--ease-salida), background-color 160ms ease, color 160ms ease;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 140ms var(--ease-salida);
 }
 
 .presionable:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
-/* El ticket nuevo "sale" de la impresora: baja un poco y aparece */
 @media (prefers-reduced-motion: no-preference) {
-  .imprimir {
-    animation: imprimir 260ms var(--ease-salida) both;
+  .aparecer {
+    animation: aparecer 240ms var(--ease-salida) both;
   }
 
-  @keyframes imprimir {
+  @keyframes aparecer {
     from {
       opacity: 0;
-      transform: translateY(-10px);
+      transform: translateY(8px);
     }
   }
 }
 
-/* Foco visible y consistente para quien navega con teclado */
-:focus-visible {
-  outline: 2px solid var(--color-acento);
-  outline-offset: 2px;
-}
-
-/* Etiquetas de precio sobre el mapa */
-.pin {
-  transition: transform 160ms var(--ease-salida);
-}
-
-.pin[data-activo="true"] {
-  transform: scale(1.08);
+/* ─── Mapa ──────────────────────────────────────────────────────────────────── */
+.maplibregl-ctrl-group,
+.maplibregl-ctrl-attrib.maplibregl-compact {
+  border-radius: 0;
+  background: var(--color-panel);
+  color: var(--color-tinta);
 }
 
 .maplibregl-ctrl-attrib {
-  font-family: var(--font-sans);
-  font-size: 11px;
-}
-
-/* Controles de MapLibre (zoom y créditos) con los colores de la web, también en oscuro */
-.maplibregl-ctrl-group,
-.maplibregl-ctrl-attrib.maplibregl-compact {
-  background: var(--color-ticket);
-  color: var(--color-tinta);
+  font: 11px var(--font-sans);
 }
 
 .maplibregl-ctrl-attrib a {
@@ -145,125 +125,8 @@ body {
   border-top-color: var(--color-linea);
 }
 
-/* Los íconos de MapLibre son imágenes negras: se invierten para que se vean */
-:root[data-tema="oscuro"] .maplibregl-ctrl-group .maplibregl-ctrl-icon,
+/* Los íconos de MapLibre son imágenes negras: en oscuro se invierten para que se vean */
+:root[data-tema="oscuro"] .maplibregl-ctrl-icon,
 :root[data-tema="oscuro"] .maplibregl-ctrl-attrib-button {
   filter: invert(1);
-}
-
-/* ─── Vida: textura, borde de ticket y resaltador ─────────────────────────── */
-
-/* Grano de papel térmico sobre toda la página. Va en un pseudo-elemento fijo y sin eventos:
-   no se repinta al hacer scroll, así no afecta el rendimiento en el celular. */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  opacity: 0.07;
-  mix-blend-mode: multiply;
-}
-
-:root[data-tema="oscuro"] body::after {
-  /* En oscuro el grano es claro: uno negro no se vería */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  opacity: 0.05;
-  mix-blend-mode: screen;
-}
-
-/* El panel entero es un ticket recién cortado: borde dentado arriba en el celular y a la
-   izquierda en la computadora (mismo recurso de máscara que el ticket). */
-.panel-cortado {
-  --diente: 16px;
-  mask:
-    linear-gradient(#000 0 0) bottom / 100% calc(100% - var(--diente) / 2) no-repeat,
-    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--diente)
-      calc(var(--diente) / 2) repeat-x;
-}
-
-@media (min-width: 1024px) {
-  .panel-cortado {
-    mask:
-      linear-gradient(#000 0 0) right / calc(100% - var(--diente) / 2) 100% no-repeat,
-      conic-gradient(from 45deg at left, #0000, #000 1deg 89deg, #0000 90deg) left /
-        calc(var(--diente) / 2) var(--diente) repeat-y;
-  }
-}
-
-/* Resaltador sobre las palabras clave del título; se "pinta" una vez al cargar */
-.resaltado {
-  color: inherit;
-  padding: 0 0.06em;
-  background: linear-gradient(color-mix(in oklab, var(--color-acento) 30%, transparent) 0 0) no-repeat
-    0 88% / 100% 0.42em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .resaltado {
-    animation: resaltar 700ms 250ms var(--ease-salida) both;
-  }
-
-  @keyframes resaltar {
-    from {
-      background-size: 0% 0.42em;
-    }
-  }
-
-  /* Los controles de cantidad aparecen al agregar un producto */
-  .aparecer {
-    animation: aparecer 180ms var(--ease-salida) both;
-  }
-
-  @keyframes aparecer {
-    from {
-      opacity: 0;
-      transform: scale(0.96);
-    }
-  }
-}
-
-/* Fondo del panel: manchas pastel difusas, como acuarela sobre papel (menta, que sale del
-   acento, durazno y manteca). Se ubican respecto del panel: en la computadora el panel tiene
-   su propio scroll y las manchas quedan quietas detrás del contenido. El grano de papel de
-   body::after les da textura encima. */
-.fondo-pastel {
-  background-color: var(--color-panel);
-  background-image:
-    radial-gradient(38rem 26rem at 105% -5%, rgb(178 228 200 / 0.62), transparent 70%),
-    radial-gradient(30rem 24rem at -10% 32%, rgb(255 212 186 / 0.55), transparent 70%),
-    radial-gradient(34rem 26rem at 110% 68%, rgb(255 234 170 / 0.5), transparent 70%),
-    radial-gradient(32rem 24rem at 0% 105%, rgb(190 232 222 / 0.55), transparent 70%);
-}
-
-:root[data-tema="oscuro"] .fondo-pastel {
-  background-image:
-    radial-gradient(38rem 26rem at 105% -5%, rgb(76 195 138 / 0.12), transparent 70%),
-    radial-gradient(30rem 24rem at -10% 32%, rgb(255 170 130 / 0.07), transparent 70%),
-    radial-gradient(34rem 26rem at 110% 68%, rgb(255 214 120 / 0.06), transparent 70%),
-    radial-gradient(32rem 24rem at 0% 105%, rgb(110 200 180 / 0.08), transparent 70%);
-}
-
-/* Botón de tema: el ícono que sale gira y se achica mientras aparece el otro */
-.icono-tema {
-  position: absolute;
-  transition: opacity 220ms var(--ease-salida), transform 220ms var(--ease-salida);
-}
-
-.icono-tema.oculto {
-  opacity: 0;
-  transform: rotate(-90deg) scale(0.6);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .icono-tema {
-    transition: opacity 120ms ease;
-  }
-
-  .icono-tema.oculto {
-    transform: none;
-  }
 }

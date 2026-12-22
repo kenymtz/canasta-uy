@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { api, type Generico, type ResultadoComercio } from "../lib/api";
 import type { Items, Ubicacion } from "../store/canasta";
 
-export type Fase = "inactivo" | "cargando" | "listo" | "error";
+type Fase = "inactivo" | "cargando" | "listo" | "error";
 
 interface Entrada {
   ubicacion: Ubicacion | null;
@@ -14,7 +14,7 @@ interface Entrada {
   genericos: Map<string, Generico>;
 }
 
-interface Cotizacion {
+export interface Cotizacion {
   fase: Fase;
   resultados: ResultadoComercio[];
   error: string | null;

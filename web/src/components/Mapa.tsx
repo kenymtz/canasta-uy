@@ -10,13 +10,14 @@ import {
 import urlWorker from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { useEffect, useRef, useState } from "react";
 
-import type { FeatureCollection, Polygon } from "geojson";
+import type { Feature, FeatureCollection, Polygon } from "geojson";
 
-import type { Comercio, ResultadoComercio } from "../lib/api";
-import { formatoPlata } from "../lib/formato";
-import { temaActual } from "../lib/tema";
+import { api, type Comercio, type ResultadoComercio } from "../lib/api";
+import { contar, formatoPlata } from "../lib/formato";
 import { circulo, limitesCirculo } from "../lib/geo";
 import { rutaPublica } from "../lib/rutas";
+import { temaActual } from "../lib/tema";
+import type { Ubicacion } from "../store/canasta";
 
 // MapLibre dibuja en un proceso aparte (worker). Vite reempaqueta la librería y rompe la ruta
 // relativa a ese archivo, así que se la indicamos explícitamente. "?worker&url" arma el
@@ -45,15 +46,17 @@ const MAX_ETIQUETAS = 15; // con más, el mapa se vuelve ilegible
 // licencia ODbL), guardados en web/public/geo. El contorno sirve para dos cosas: armar una
 // "máscara" (el mundo entero con un agujero con la forma de Uruguay) que oscurece lo de
 // afuera, y mostrar solo los nombres de lugares que están dentro del país.
-const PAIS = fetch(rutaPublica("geo/uruguay.geojson"))
+// Es un adorno: si no se puede bajar (null), el mapa se ve igual, sin la máscara.
+const PAIS: Promise<Polygon | null> = fetch(rutaPublica("geo/uruguay.geojson"))
   .then((r) => r.json())
-  .then((fc: FeatureCollection<Polygon>) => fc.features[0].geometry);
+  .then((fc: FeatureCollection<Polygon>) => fc.features[0].geometry)
+  .catch(() => null);
 
-const MASCARA = PAIS.then((pais) => ({
-  type: "Feature" as const,
+const mascara = (pais: Polygon): Feature<Polygon> => ({
+  type: "Feature",
   properties: {},
   geometry: {
-    type: "Polygon" as const,
+    type: "Polygon",
     coordinates: [
       [
         [-180, -85],
@@ -65,13 +68,11 @@ const MASCARA = PAIS.then((pais) => ({
       pais.coordinates[0],
     ],
   },
-}));
+});
 
 interface Props {
-  centro: { lat: number; lon: number } | null;
-  departamento: string | null;
+  ubicacion: Ubicacion | null;
   radioKm: number;
-  comercios: Comercio[];
   resultados: ResultadoComercio[];
   seleccionado: number | null;
   onSeleccionar: (establecimientoId: number) => void;
@@ -83,8 +84,11 @@ const sinMovimiento = () => window.matchMedia("(prefers-reduced-motion: reduce)"
 const token = (nombre: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
 
-/** Tiñe el fondo del mapa con el color de la web y agrega las capas propias. */
-function prepararEstilo(mapa: MapaML) {
+/**
+ * Tiñe el fondo del mapa con el color de la web y agrega las capas propias. El contorno del país
+ * llega después: para entonces el mapa puede haberse cerrado, y tocarlo daría error.
+ */
+function prepararEstilo(mapa: MapaML, sigueEnPantalla: () => boolean) {
   const capasBase = mapa.getStyle().layers;
   for (const capa of capasBase) {
     if (capa.type === "background") mapa.setPaintProperty(capa.id, "background-color", token("--color-fondo"));
@@ -92,6 +96,7 @@ function prepararEstilo(mapa: MapaML) {
     if (capa.id.startsWith("boundary")) mapa.setLayoutProperty(capa.id, "visibility", "none");
   }
   const acento = token("--color-acento");
+  const tinta = token("--color-tinta");
 
   // Las capas propias (máscara, límites, radio) van por debajo de los nombres del mapa, para
   // que ninguna línea tape un nombre; solo los puntos de los comercios van encima.
@@ -101,6 +106,8 @@ function prepararEstilo(mapa: MapaML) {
   // que ya trae cada capa de texto del mapa base
   const nombres = capasBase.filter((c) => c.type === "symbol").map((c) => c.id);
   PAIS.then((pais) => {
+    if (!pais || !sigueEnPantalla()) return;
+    mapa.getSource<GeoJSONSource>("mascara")?.setData(mascara(pais));
     for (const id of nombres) {
       if (!mapa.getLayer(id)) continue;
       const filtro = mapa.getFilter(id);
@@ -122,7 +129,6 @@ function prepararEstilo(mapa: MapaML) {
         "fill-opacity": ["interpolate", ["linear"], ["zoom"], 6, oscuro() ? 0.8 : 0.72, 9, 0.45, 11, 0],
       },
     }, debajoDeLosNombres);
-    MASCARA.then((m) => mapa.getSource<GeoJSONSource>("mascara")?.setData(m));
   }
   if (!mapa.getSource("departamentos")) {
     mapa.addSource("departamentos", { type: "geojson", data: rutaPublica("geo/departamentos.geojson") });
@@ -133,7 +139,7 @@ function prepararEstilo(mapa: MapaML) {
       type: "fill",
       source: "departamentos",
       filter: ["==", ["get", "nombre"], ""],
-      paint: { "fill-color": acento, "fill-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0.12, 11, 0.04] },
+      paint: { "fill-color": acento, "fill-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0.7, 9, 0.35, 11, 0] },
     }, debajoDeLosNombres);
     mapa.addLayer({
       id: "limites-departamentos",
@@ -151,8 +157,8 @@ function prepararEstilo(mapa: MapaML) {
       source: "departamentos",
       filter: ["==", ["get", "nombre"], ""],
       paint: {
-        "line-color": acento,
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 9, 1, 12, 0],
+        "line-color": tinta,
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 8, 1, 10, 0],
         "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1.5, 10, 2.5],
       },
     }, debajoDeLosNombres);
@@ -161,8 +167,8 @@ function prepararEstilo(mapa: MapaML) {
       type: "line",
       source: "uruguay",
       paint: {
-        "line-color": token("--color-tinta"),
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0.75, 10, 0.3, 12, 0],
+        "line-color": tinta,
+        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0.75, 10, 0],
         "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1.3, 10, 2.2],
       },
     }, debajoDeLosNombres);
@@ -170,14 +176,14 @@ function prepararEstilo(mapa: MapaML) {
   if (!mapa.getSource("radio")) {
     mapa.addSource("radio", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
     mapa.addLayer(
-      { id: "radio-relleno", type: "fill", source: "radio", paint: { "fill-color": acento, "fill-opacity": 0.05 } },
+      { id: "radio-relleno", type: "fill", source: "radio", paint: { "fill-color": acento, "fill-opacity": 0.08 } },
       debajoDeLosNombres,
     );
     mapa.addLayer({
       id: "radio-borde",
       type: "line",
       source: "radio",
-      paint: { "line-color": acento, "line-width": 1.5, "line-dasharray": [2, 2] },
+      paint: { "line-color": tinta, "line-width": 1.5 },
     }, debajoDeLosNombres);
   }
   if (!mapa.getSource("comercios")) {
@@ -188,8 +194,8 @@ function prepararEstilo(mapa: MapaML) {
       source: "comercios",
       paint: {
         "circle-radius": 4,
-        "circle-color": token("--color-tinta-suave"),
-        "circle-stroke-color": token("--color-ticket"),
+        "circle-color": tinta,
+        "circle-stroke-color": token("--color-panel"),
         "circle-stroke-width": 1.5,
       },
     });
@@ -210,19 +216,23 @@ function evitarSolapes(etiquetas: Marker[]) {
     const el = marcador.getElement();
     const r = el.getBoundingClientRect();
     const choca = ocupadas.some((o) => r.left < o.right + 4 && r.right > o.left - 4 && r.top < o.bottom + 2 && r.bottom > o.top - 2);
-    el.style.visibility = choca ? "hidden" : "visible";
+    // "" y no "visible": si el mapa entero está oculto, la etiqueta también tiene que estarlo
+    el.style.visibility = choca ? "hidden" : "";
     if (!choca) ocupadas.push(r);
   }
 }
 
-export function Mapa({ centro, departamento, radioKm, comercios, resultados, seleccionado, onSeleccionar, onElegirPunto }: Props) {
+export function Mapa({ ubicacion, radioKm, resultados, seleccionado, onSeleccionar, onElegirPunto }: Props) {
   const contenedor = useRef<HTMLDivElement>(null);
   const mapa = useRef<MapaML | null>(null);
+  const [comercios, setComercios] = useState<Comercio[]>([]);
   // Sube cada vez que el estilo termina de cargar (también tras un cambio de tema), para que
   // los efectos que usan las capas propias se vuelvan a aplicar
   const [listo, setListo] = useState(0);
   const etiquetas = useRef<Marker[]>([]);
   const puntoUsuario = useRef<Marker | null>(null);
+  // Vuelve a mostrar la zona elegida entera (al elegirla y cuando el mapa cambia de tamaño)
+  const encuadrar = useRef((_duracion: number) => {});
   // Las funciones del padre cambian en cada render; el mapa usa siempre la última
   const callbacks = useRef({ onSeleccionar, onElegirPunto });
   callbacks.current = { onSeleccionar, onElegirPunto };
@@ -239,25 +249,25 @@ export function Mapa({ centro, departamento, radioKm, comercios, resultados, sel
       attributionControl: false,
     });
     m.addControl(new NavigationControl({ showCompass: false }), "top-right");
-    // Arriba: en el celular, el panel tapa la parte de abajo del mapa
     m.addControl(
       new AttributionControl({ compact: true, customAttribution: "Límites: geoBoundaries (ODbL)" }),
       "top-left",
     );
     // Los créditos arrancan desplegados y en el celular tapan el zoom: se muestran plegados
     // (siguen a un toque en el ícono de información)
-    m.once("load", () => contenedor.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
+    m.once("style.load", () => contenedor.current?.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
     m.on("style.load", () => {
-      prepararEstilo(m);
+      prepararEstilo(m, () => mapa.current === m);
       setListo((n) => n + 1);
     });
     m.on("click", (e) => {
       // Un clic en una etiqueta de precio no cuenta como elegir punto
-      if ((e.originalEvent.target as HTMLElement).closest(".pin")) return;
+      if ((e.originalEvent.target as HTMLElement).closest("button")) return;
       callbacks.current.onElegirPunto(e.lngLat.lat, e.lngLat.lng);
     });
     // Al mover o hacer zoom cambian las distancias en pantalla entre etiquetas
     m.on("moveend", () => evitarSolapes(etiquetas.current));
+    m.on("resize", () => encuadrar.current(0));
     mapa.current = m;
 
     // Cuando cambia el tema (botón o sistema), el mapa cambia de estilo
@@ -269,7 +279,20 @@ export function Mapa({ centro, departamento, radioKm, comercios, resultados, sel
       m.remove();
       mapa.current = null;
     };
-  }, [setListo]);
+  }, []);
+
+  // Comercios dentro del radio
+  useEffect(() => {
+    if (!ubicacion) return setComercios([]);
+    let vigente = true;
+    api
+      .comercios(ubicacion.lat, ubicacion.lon, radioKm)
+      .then((c) => vigente && setComercios(c))
+      .catch(() => vigente && setComercios([]));
+    return () => {
+      vigente = false;
+    };
+  }, [ubicacion, radioKm]);
 
   // Radio y punto del usuario; encuadra el círculo
   useEffect(() => {
@@ -277,29 +300,29 @@ export function Mapa({ centro, departamento, radioKm, comercios, resultados, sel
     if (!m || !listo) return;
     const fuente = m.getSource<GeoJSONSource>("radio");
     puntoUsuario.current?.remove();
-    if (!centro) {
+    if (!ubicacion) {
       fuente?.setData({ type: "FeatureCollection", features: [] });
+      encuadrar.current = () => {};
       return;
     }
-    fuente?.setData(circulo(centro.lat, centro.lon, radioKm));
+    fuente?.setData(circulo(ubicacion.lat, ubicacion.lon, radioKm));
     const punto = document.createElement("div");
     punto.setAttribute("aria-label", "Tu ubicación");
-    punto.className = "size-4 rounded-full border-[3px] border-ticket bg-acento shadow-[0_0_0_6px_rgb(22_122_79_/_0.18)]";
-    puntoUsuario.current = new Marker({ element: punto }).setLngLat([centro.lon, centro.lat]).addTo(m);
-    m.fitBounds(limitesCirculo(centro.lat, centro.lon, radioKm), {
-      padding: 36,
-      duration: sinMovimiento() ? 0 : 700,
-    });
-  }, [centro, radioKm, listo]);
+    punto.className = "size-5 rounded-full border-[5px] border-tinta bg-acento";
+    puntoUsuario.current = new Marker({ element: punto }).setLngLat([ubicacion.lon, ubicacion.lat]).addTo(m);
+    const limites = limitesCirculo(ubicacion.lat, ubicacion.lon, radioKm);
+    encuadrar.current = (duration) => m.fitBounds(limites, { padding: 24, duration });
+    encuadrar.current(sinMovimiento() ? 0 : 700);
+  }, [ubicacion, radioKm, listo]);
 
   // Resaltar el departamento elegido
   useEffect(() => {
     const m = mapa.current;
     if (!m || !listo) return;
-    const filtro: ["==", ["get", string], string] = ["==", ["get", "nombre"], departamento ?? ""];
+    const filtro: ["==", ["get", string], string] = ["==", ["get", "nombre"], ubicacion?.departamento ?? ""];
     m.setFilter("departamento-elegido", filtro);
     m.setFilter("limite-elegido", filtro);
-  }, [departamento, listo]);
+  }, [ubicacion?.departamento, listo]);
 
   // Comercios cercanos como puntos chicos
   useEffect(() => {
@@ -331,20 +354,20 @@ export function Mapa({ centro, departamento, radioKm, comercios, resultados, sel
       const faltan = r.productos_pedidos - r.productos_con_precio;
       const boton = document.createElement("button");
       boton.type = "button";
-      boton.textContent = completo ? formatoPlata(r.total) : `Faltan ${faltan}`;
+      boton.textContent = completo ? formatoPlata(r.total) : `${faltan === 1 ? "Falta" : "Faltan"} ${faltan}`;
       boton.setAttribute(
         "aria-label",
-        completo ? `${r.comercio}: ${formatoPlata(r.total)}` : `${r.comercio}: le faltan ${faltan} productos`,
+        completo ? `${r.comercio}: ${formatoPlata(r.total)}` : `${r.comercio}: no tiene ${contar(faltan, "producto")}`,
       );
       boton.dataset.activo = String(r.establecimiento_id === seleccionado);
       boton.className = [
-        "pin numeros cursor-pointer rounded-full px-2.5 py-1 text-[12px] font-medium whitespace-nowrap",
+        "numeros cursor-pointer whitespace-nowrap",
         i === 0 && completo
-          ? "bg-acento text-sobre-acento"
+          ? "sobre-amarillo px-3 py-1.5 text-[16px] font-semibold"
           : completo
-            ? "bg-ticket text-tinta ring-1 ring-linea"
-            : "bg-panel text-tinta-suave ring-1 ring-linea",
-        r.establecimiento_id === seleccionado ? "ring-2 ring-acento" : "",
+            ? "bg-tinta px-2 py-1 text-[13px] font-medium text-panel"
+            : "border border-tinta bg-panel px-2 py-1 text-[13px] text-tinta",
+        r.establecimiento_id === seleccionado ? "outline-2 outline-offset-2 outline-tinta" : "",
       ].join(" ");
       boton.addEventListener("click", () => callbacks.current.onSeleccionar(r.establecimiento_id));
       // El mejor queda arriba de los demás

@@ -298,6 +298,18 @@ Para el objetivo actual (web de compras al menor costo en Uruguay):
    cuadrícula que no le gustó a Augusto. Botón de tema (sol/luna): por defecto sigue al sistema; la elección se guarda en el
    navegador y un script en `index.html` la aplica antes de dibujar (sin destello). El CSS
    usa `:root[data-tema="oscuro"]` en lugar de `prefers-color-scheme`.
+   **Rediseño del 22/12/2026** (pedido de Augusto: un aire a los trabajos de la agencia
+   ++hellohello, sin copiarlos, y simple para cualquiera). Reemplaza el grano, las manchas pastel,
+   el panel dentado, los íconos por categoría y el resaltador de los puntos anteriores. Ahora:
+   blanco, negro y un solo color, el amarillo de las etiquetas de oferta, que marca la pregunta
+   (portada) y la respuesta (el comercio que conviene); títulos grandes y apretados en Geist;
+   líneas finas, sin sombras ni esquinas redondeadas. La pantalla larga pasó a **tres pasos**
+   (Dónde, Canasta, Precios) con un botón grande que dice qué sigue, y **Mis compras** aparte.
+   El paso va en la dirección (`#canasta`, `lib/vistas.ts`), así "atrás" vuelve al paso anterior.
+   Robustez: si falla el mapa, el resto anda (`Limite.tsx`; antes quedaba la página en blanco);
+   si no cargan los precios, avisa y deja reintentar (`useCatalogo.ts`); los datos guardados
+   dañados se limpian al leerlos (`sanear` y `comprasValidas`). Las clases de botones y campos
+   están en `components/estilos.ts`.
 4b. ~~Web estática publicada~~ ✅ (30/09/2026): Augusto todavía no puede pagar un servidor,
    así que la web se publica gratis en **Cloudflare Pages** (https://canastauy.pages.dev; al
    principio estuvo en GitHub Pages, que ahora solo redirige a la dirección nueva).

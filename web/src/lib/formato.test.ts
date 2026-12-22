@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatoCantidad, formatoPlata, nombreProducto, partesCantidad } from "./formato";
+import { contar, formatoCantidad, formatoFecha, formatoPlata, nombreProducto, partesCantidad } from "./formato";
 
 describe("formatoPlata", () => {
   it("usa punto de miles y coma decimal, como en Uruguay", () => {
@@ -52,5 +52,17 @@ describe("partesCantidad", () => {
     expect(partesCantidad(1.5, "kg")).toEqual({ valor: 1.5, sufijo: "kg" });
     expect(partesCantidad(0.9, "l")).toEqual({ valor: 900, sufijo: "ml" });
     expect(partesCantidad(12, "unidad")).toEqual({ valor: 12, sufijo: "u" });
+  });
+});
+
+describe("formatoFecha y contar", () => {
+  it("escribe la fecha como en Uruguay", () => {
+    expect(formatoFecha("2026-09-30")).toBe("30/09/2026");
+  });
+
+  it("usa el singular solo con 1", () => {
+    expect(contar(1, "producto")).toBe("1 producto");
+    expect(contar(0, "producto")).toBe("0 productos");
+    expect(contar(1200, "comercio")).toBe("1.200 comercios");
   });
 });

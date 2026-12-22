@@ -1,19 +1,15 @@
-import { Check, ListPlus, Plus, X } from "@phosphor-icons/react";
+import { Plus, X } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import type { ProductoBoleta } from "../lib/boleta";
 import { formatoPlata } from "../lib/formato";
+import { botonPrincipal, botonTexto, campo } from "./estilos";
 
 interface Fila {
   clave: number;
   descripcion: string;
   precio: string; // como lo escribe la persona: "45,28" o "45.28"
 }
-
-const botonPrincipal =
-  "presionable inline-flex h-11 items-center gap-2 rounded-control bg-acento px-4 text-[15px] font-semibold text-sobre-acento disabled:opacity-50";
-const campo =
-  "h-9 min-w-0 rounded-[8px] border border-linea bg-ticket px-2 text-[13.5px] outline-none focus-visible:border-acento";
 
 let siguiente = 0;
 const nuevaFila = (descripcion = "", precio = ""): Fila => ({ clave: siguiente++, descripcion, precio });
@@ -61,8 +57,8 @@ export function RevisarProductos({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="rounded-control border border-dashed border-linea bg-panel px-3 py-2.5">
-        <p className="mb-2 text-[12.5px] leading-snug text-tinta-suave">
+      <div className="border border-linea p-4">
+        <p className="mb-3 text-[14px] leading-snug text-tinta-suave">
           <strong className="font-medium text-tinta">Revisá antes de guardar:</strong> el lector puede equivocarse.
           Corregí lo que esté mal, borrá lo que no sea un producto y agregá lo que falte.
         </p>
@@ -75,26 +71,26 @@ export function RevisarProductos({
                 aria-label={`Producto ${i + 1}`}
                 placeholder="Producto"
                 maxLength={80}
-                className={`${campo} flex-1`}
+                className={`${campo} min-w-0 flex-1`}
               />
-              <div className="relative w-24 shrink-0">
-                <span className="numeros pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-[13px] text-tinta-suave">$</span>
+              <div className="relative w-28 shrink-0">
+                <span className="numeros pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[13px] text-tinta-suave">$</span>
                 <input
                   value={f.precio}
                   onChange={(e) => cambiar(f.clave, { precio: e.target.value })}
                   inputMode="decimal"
                   aria-label={`Precio del producto ${i + 1}`}
                   placeholder="0,00"
-                  className={`${campo} numeros w-full pl-5 text-right ${f.precio && !(aPrecio(f.precio) > 0) ? "border-alerta" : ""}`}
+                  className={`${campo} numeros pl-6 text-right ${f.precio && !(aPrecio(f.precio) > 0) ? "border-alerta" : ""}`}
                 />
               </div>
               <button
                 type="button"
                 aria-label={`Borrar ${f.descripcion || `producto ${i + 1}`}`}
                 onClick={() => setFilas((actuales) => actuales.filter((x) => x.clave !== f.clave))}
-                className="presionable inline-flex size-8 shrink-0 items-center justify-center rounded-full text-tinta-suave hover:bg-ticket hover:text-alerta"
+                className="presionable inline-flex size-11 shrink-0 items-center justify-center text-tinta-suave hover:text-alerta"
               >
-                <X size={14} weight="bold" aria-hidden />
+                <X size={16} aria-hidden />
               </button>
             </li>
           ))}
@@ -103,12 +99,12 @@ export function RevisarProductos({
           <button
             type="button"
             onClick={() => setFilas((actuales) => [...actuales, nuevaFila()])}
-            className="presionable inline-flex h-8 items-center gap-1 rounded-control px-1.5 text-[13px] font-medium text-acento"
+            className={`${botonTexto} -ml-2`}
           >
-            <Plus size={14} weight="bold" aria-hidden />
+            <Plus size={16} aria-hidden />
             Agregar producto
           </button>
-          <span className="numeros text-[13px] text-tinta-suave">Suma: {formatoPlata(suma)}</span>
+          <span className="numeros text-[14px] font-medium">Suma: {formatoPlata(suma)}</span>
         </div>
       </div>
 
@@ -122,7 +118,6 @@ export function RevisarProductos({
             setConfirmado(firma);
           }}
         >
-          {alDia ? <Check size={18} weight="bold" aria-hidden /> : <ListPlus size={18} weight="bold" aria-hidden />}
           {alDia ? "Sumados a tu compra" : confirmado ? "Actualizar mi compra" : "Sumar a mi compra"}
         </button>
       </div>

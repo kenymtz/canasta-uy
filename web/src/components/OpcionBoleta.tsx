@@ -1,4 +1,4 @@
-import { ArrowClockwise, CheckCircle, EyeSlash, PencilSimple, Scissors, WarningCircle } from "@phosphor-icons/react";
+import { CheckCircle, EyeSlash } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import ReactCrop, { type Crop, convertToPixelCrop, type PixelCrop } from "react-image-crop";
 import "react-image-crop/dist/ReactCrop.css";
@@ -6,6 +6,8 @@ import "react-image-crop/dist/ReactCrop.css";
 import { type LecturaBoleta, leerBoleta, type ProductoBoleta } from "../lib/boleta";
 import { leerTexto, PASADAS } from "../lib/lectorBoleta";
 import { ElegirFoto } from "./ElegirFoto";
+import { botonPrincipal, botonSecundario, botonTexto } from "./estilos";
+import { MensajeError } from "./MensajeError";
 import { RevisarProductos } from "./RevisarProductos";
 
 type Estado =
@@ -15,27 +17,22 @@ type Estado =
   | { fase: "listo"; lectura: LecturaBoleta }
   | { fase: "error"; mensaje: string };
 
-const botonPrincipal =
-  "presionable inline-flex h-11 items-center gap-2 rounded-control bg-acento px-4 text-[15px] font-semibold text-sobre-acento disabled:opacity-50";
-const botonSecundario =
-  "presionable inline-flex h-10 items-center gap-1.5 rounded-control border border-linea bg-ticket px-3 text-sm font-medium text-tinta hover:border-tinta-suave";
-
 /** Mini boleta de ejemplo: productos claros, datos de pago y personales tachados. */
 function BoletaEjemplo() {
   return (
     <figure className="flex w-32 shrink-0 flex-col items-center gap-2 sm:w-36" aria-label="Ejemplo: solo la parte de los productos">
-      <div className="ticket-sombra w-full rotate-2">
-        <div className="ticket flex flex-col gap-1.5 px-3 pt-3" aria-hidden>
+      <div className="w-full">
+        <div className="ticket flex flex-col gap-1.5 bg-fondo px-3 pt-3" aria-hidden>
           <div className="h-2 w-16 rounded-full bg-linea" />
-          <div className="-mx-1.5 flex flex-col gap-1.5 rounded-md px-1.5 py-1.5 ring-2 ring-acento">
+          <div className="-mx-1.5 flex flex-col gap-1.5 bg-acento px-1.5 py-1.5">
             {[18, 14, 20, 12].map((ancho, i) => (
               <div key={i} className="flex justify-between">
-                <div className="h-1.5 rounded-full bg-tinta/75" style={{ width: `${ancho * 4}px` }} />
-                <div className="h-1.5 w-5 rounded-full bg-tinta/75" />
+                <div className="h-1.5 rounded-full bg-[#0a0a0a]" style={{ width: `${ancho * 4}px` }} />
+                <div className="h-1.5 w-5 rounded-full bg-[#0a0a0a]" />
               </div>
             ))}
           </div>
-          <div className="ticket-corte my-1" />
+          <div className="my-1 border-t border-linea" />
           {[16, 22].map((ancho, i) => (
             <div key={i} className="relative flex items-center">
               <div className="h-1.5 rounded-full bg-linea" style={{ width: `${ancho * 4}px` }} />
@@ -45,7 +42,7 @@ function BoletaEjemplo() {
           <div className="h-2" />
         </div>
       </div>
-      <figcaption className="text-center text-[12px] leading-tight font-medium text-acento">Solo los productos</figcaption>
+      <figcaption className="text-center text-[12px] leading-tight font-medium">Solo los productos</figcaption>
     </figure>
   );
 }
@@ -110,7 +107,7 @@ export function OpcionBoleta({ onListo }: { onListo: (productos: ProductoBoleta[
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-start gap-4">
-        <p className="min-w-0 flex-1 text-[14px] leading-snug text-tinta-suave">
+        <p className="min-w-0 flex-1 text-[15px] leading-snug">
           Sacale una foto a la boleta y recortá solo los productos. Así queda registrado qué compraste y a qué
           precio, y podés ver qué subió desde la última vez.
         </p>
@@ -118,9 +115,8 @@ export function OpcionBoleta({ onListo }: { onListo: (productos: ProductoBoleta[
       </div>
 
       {estado.fase === "recortar" && (
-        <div className="imprimir flex flex-col gap-3">
-          <p className="flex items-center gap-1.5 text-[14px] font-medium">
-            <Scissors size={18} className="text-acento" aria-hidden />
+        <div className="aparecer flex flex-col gap-3">
+          <p className="text-[15px] leading-snug font-medium">
             Marcá solo la parte de los productos. Dejá afuera la tarjeta, tu nombre y tu cédula.
           </p>
           <p className="text-[12.5px] leading-snug text-tinta-suave">
@@ -128,7 +124,7 @@ export function OpcionBoleta({ onListo }: { onListo: (productos: ProductoBoleta[
           </p>
           {/* La caja de la imagen tiene que medir lo mismo que la foto: si sobrara espacio, el
               recorte marcado no coincidiría con la parte que se lee */}
-          <div className="flex justify-center overflow-hidden rounded-control border border-linea bg-panel">
+          <div className="flex justify-center overflow-hidden border border-linea bg-panel">
             <ReactCrop
               crop={recorte}
               onChange={(px, pct) => {
@@ -142,10 +138,9 @@ export function OpcionBoleta({ onListo }: { onListo: (productos: ProductoBoleta[
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={botonPrincipal} onClick={leer}>
-              <CheckCircle size={20} weight="bold" aria-hidden />
               Leer esta parte
             </button>
-            <button type="button" className={botonSecundario} onClick={() => setEstado({ fase: "inicio" })}>
+            <button type="button" className={`${botonTexto} h-12`} onClick={() => setEstado({ fase: "inicio" })}>
               Cancelar
             </button>
           </div>
@@ -155,9 +150,9 @@ export function OpcionBoleta({ onListo }: { onListo: (productos: ProductoBoleta[
       {estado.fase === "leyendo" && (
         <div className="flex flex-col gap-2" aria-live="polite">
           <p className="text-[14px] font-medium">Leyendo tu boleta en el teléfono...</p>
-          <div className="h-1.5 overflow-hidden rounded-full bg-linea" aria-hidden>
+          <div className="h-2 bg-fondo" aria-hidden>
             <div
-              className="h-full origin-left rounded-full bg-acento transition-transform duration-200"
+              className="h-full origin-left bg-tinta transition-transform duration-200"
               style={{ transform: `scaleX(${estado.progreso})` }}
             />
           </div>
@@ -165,9 +160,9 @@ export function OpcionBoleta({ onListo }: { onListo: (productos: ProductoBoleta[
       )}
 
       {estado.fase === "listo" && (
-        <div className="imprimir flex flex-col gap-3" aria-live="polite">
+        <div className="aparecer flex flex-col gap-3" aria-live="polite">
           {estado.lectura.productos.length > 0 && (
-            <p className="flex items-center gap-1.5 text-[14px] font-semibold text-acento">
+            <p className="flex items-center gap-1.5 text-[14px] font-semibold text-baja">
               <CheckCircle size={18} weight="fill" aria-hidden />
               {estado.lectura.productos.length === 1
                 ? "Encontramos 1 producto"
@@ -183,12 +178,9 @@ export function OpcionBoleta({ onListo }: { onListo: (productos: ProductoBoleta[
             </p>
           )}
           <RevisarProductos iniciales={estado.lectura.productos} onConfirmar={onListo} />
-          <div>
-            <button type="button" className={botonSecundario} onClick={() => setEstado({ fase: "inicio" })}>
-              <ArrowClockwise size={18} aria-hidden />
-              Otra boleta
-            </button>
-          </div>
+          <button type="button" className={`${botonTexto} -ml-2 self-start`} onClick={() => setEstado({ fase: "inicio" })}>
+            Leer otra boleta
+          </button>
         </div>
       )}
 
@@ -197,17 +189,13 @@ export function OpcionBoleta({ onListo }: { onListo: (productos: ProductoBoleta[
           <ElegirFoto sacar="Sacar foto de la boleta" onArchivo={alElegirFoto} />
           {estado.fase === "error" && (
             <>
-              <p className="flex gap-1.5 text-[13px] leading-snug text-alerta" role="alert">
-                <WarningCircle size={16} className="mt-px shrink-0" aria-hidden />
-                {estado.mensaje}
-              </p>
+              <MensajeError>{estado.mensaje}</MensajeError>
               <div>
                 <button
                   type="button"
                   className={botonSecundario}
                   onClick={() => setEstado({ fase: "listo", lectura: { productos: [], quitadas: 0 } })}
                 >
-                  <PencilSimple size={18} aria-hidden />
                   Escribirlos a mano
                 </button>
               </div>

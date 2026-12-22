@@ -42,3 +42,13 @@ export function normalizar(texto: string): string {
 export function nombreProducto(nombre: string): string {
   return nombre.replace(/,\s+\d+(\.\d+)?\s+\p{L}+\s*$/u, "");
 }
+
+/** "2026-09-30" → "30/09/2026" */
+export function formatoFecha(iso: string): string {
+  return iso.split("-").reverse().join("/");
+}
+
+/** 1 producto, 5 productos */
+export function contar(n: number, singular: string, plural = `${singular}s`): string {
+  return `${entero.format(n)} ${n === 1 ? singular : plural}`;
+}

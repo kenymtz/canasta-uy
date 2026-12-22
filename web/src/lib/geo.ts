@@ -2,6 +2,8 @@
 
 import type { Feature, Polygon } from "geojson";
 
+import { distanciaKm } from "./cotizar";
+
 const RADIO_TIERRA_KM = 6371;
 
 /** Polígono (GeoJSON) que aproxima un círculo de `km` alrededor de un punto. */
@@ -28,4 +30,15 @@ export function limitesCirculo(lat: number, lon: number, km: number): [[number, 
     [lon - dLon, lat - dLat],
     [lon + dLon, lat + dLat],
   ];
+}
+
+/** El lugar de la lista más cercano a un punto (null si la lista está vacía). */
+export function masCercano<T extends { lat: number; lon: number }>(lugares: T[], lat: number, lon: number): T | null {
+  let mejor: T | null = null;
+  let distancia = Infinity;
+  for (const lugar of lugares) {
+    const d = distanciaKm(lat, lon, lugar.lat, lugar.lon);
+    if (d < distancia) [mejor, distancia] = [lugar, d];
+  }
+  return mejor;
 }

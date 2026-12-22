@@ -1,5 +1,4 @@
 import "@fontsource-variable/geist";
-import "@fontsource-variable/geist-mono";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./styles.css";
 
