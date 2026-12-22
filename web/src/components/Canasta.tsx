@@ -1,11 +1,12 @@
-import NumberFlow from "@number-flow/react";
 import { MagnifyingGlass, Minus, Plus } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 
 import type { Generico } from "../lib/api";
-import { normalizar, partesCantidad } from "../lib/formato";
+import { formatoCantidad, normalizar } from "../lib/formato";
+import { fondoDe } from "../lib/envases";
 import { useCanasta } from "../store/canasta";
 import { Confirmar } from "./Confirmar";
+import { Envase } from "./Envase";
 import { botonSecundario, botonTexto, campo } from "./estilos";
 import { GuardarLista, MisListas } from "./MisListas";
 
@@ -17,39 +18,51 @@ const PISTAS: Record<Generico["unidad_base"], string> = {
   m: "por metro",
 };
 
-const botonCantidad = "presionable inline-flex size-12 shrink-0 items-center justify-center hover:bg-tinta hover:text-panel";
+// Sin "presionable": al achicarse, el botón de sumar dejaría de cubrir la tarjeta justo al tocarla
+const botonCantidad = "transition-colors inline-flex size-11 shrink-0 items-center justify-center rounded-lg";
 
-function FilaProducto({ g }: { g: Generico }) {
+function Producto({ g }: { g: Generico }) {
   const cantidad = useCanasta((s) => s.items[g.nombre]);
   const { sumar, restar } = useCanasta.getState();
   const elegido = cantidad !== undefined;
-  const { valor, sufijo } = partesCantidad(cantidad ?? 0, g.unidad_base);
 
   return (
-    <li className="flex min-h-16 items-center gap-3 border-b border-linea">
-      <div className="min-w-0 flex-1 py-2.5">
-        <p className="text-[16px] leading-snug font-medium text-pretty">{g.nombre}</p>
-        <p className="text-[13px] text-tinta-suave">{g.se_vende_suelto ? "suelto, por kilo" : PISTAS[g.unidad_base]}</p>
+    <li className={`relative flex flex-col overflow-hidden rounded-xl border-2 ${elegido ? "border-tinta" : "border-linea"}`}>
+      <div className={`flex justify-center pt-5 ${fondoDe(g.categoria)}`}>
+        <Envase nombre={g.nombre} className="h-24" />
       </div>
-      {elegido && (
-        <>
-          <button type="button" className={botonCantidad} aria-label={`Menos ${g.nombre}`} onClick={() => restar(g)}>
-            <Minus size={20} aria-hidden />
+      <div className="flex flex-1 flex-col justify-between gap-2 border-t-6 border-botella p-2.5">
+        <div className="px-0.5">
+          <p className="text-[15px] leading-tight font-bold text-pretty hyphens-auto">{g.nombre}</p>
+          <p className="mt-0.5 text-[13px] text-tinta-suave">{g.se_vende_suelto ? "suelto, por kilo" : PISTAS[g.unidad_base]}</p>
+        </div>
+        <div className="flex items-center justify-between">
+          {elegido && (
+            <>
+              {/* z-10: por encima del botón de sumar, que ocupa toda la tarjeta */}
+              <button
+                type="button"
+                className={`${botonCantidad} z-10 bg-fondo hover:bg-linea`}
+                aria-label={`Menos ${g.nombre}`}
+                onClick={() => restar(g)}
+              >
+                <Minus size={20} weight="bold" aria-hidden />
+              </button>
+              <span className="precio numeros text-[22px]" aria-live="polite">
+                {formatoCantidad(cantidad, g.unidad_base)}
+              </span>
+            </>
+          )}
+          <button
+            type="button"
+            className={`${botonCantidad} after:absolute after:inset-0 ${elegido ? "bg-tinta text-panel" : "ml-auto bg-tomate text-white"}`}
+            aria-label={`${elegido ? "Más" : "Agregar"} ${g.nombre}`}
+            onClick={() => sumar(g)}
+          >
+            <Plus size={20} weight="bold" aria-hidden />
           </button>
-          <span className="numeros flex w-14 shrink-0 items-baseline justify-center gap-1 text-[15px] font-semibold" aria-live="polite">
-            <NumberFlow value={valor} locales="es-UY" format={{ maximumFractionDigits: 2 }} />
-            {sufijo}
-          </span>
-        </>
-      )}
-      <button
-        type="button"
-        className={`${botonCantidad} ${elegido ? "bg-tinta text-panel" : ""}`}
-        aria-label={`${elegido ? "Más" : "Agregar"} ${g.nombre}`}
-        onClick={() => sumar(g)}
-      >
-        <Plus size={20} aria-hidden />
-      </button>
+        </div>
+      </div>
     </li>
   );
 }
@@ -76,8 +89,8 @@ export function Canasta({ genericos }: { genericos: Generico[] }) {
   });
 
   return (
-    <section aria-labelledby="titulo-que" className="flex flex-col gap-6 px-5 py-8 lg:px-8 lg:py-10">
-      <h1 id="titulo-que" tabIndex={-1} className="titular text-[clamp(2.5rem,11vw,3.5rem)] outline-none">
+    <section aria-labelledby="titulo-que" className="flex flex-col gap-5 px-4 py-6 lg:px-8 lg:py-9">
+      <h1 id="titulo-que" tabIndex={-1} className="titular text-[clamp(2.4rem,10.5vw,4rem)] outline-none">
         Qué vas a comprar
       </h1>
 
@@ -89,7 +102,7 @@ export function Canasta({ genericos }: { genericos: Generico[] }) {
       />
 
       <div className="relative">
-        <MagnifyingGlass size={20} aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2" />
+        <MagnifyingGlass size={20} weight="bold" aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2" />
         <input
           type="search"
           aria-label="Buscar un producto"
@@ -101,14 +114,14 @@ export function Canasta({ genericos }: { genericos: Generico[] }) {
       </div>
 
       {!texto && (
-        <div role="group" aria-label="Categorías" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
+        <div role="group" aria-label="Categorías" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
           {categorias.map((c) => (
             <button
               key={c}
               type="button"
               aria-pressed={c === categoria}
               onClick={() => setCategoria(c)}
-              className={`presionable h-10 shrink-0 border px-3.5 text-[14px] font-medium whitespace-nowrap ${
+              className={`presionable h-11 shrink-0 rounded-lg border-2 px-3.5 text-[14px] font-bold whitespace-nowrap ${
                 c === categoria ? "border-tinta bg-tinta text-panel" : "border-linea hover:border-tinta"
               }`}
             >
@@ -119,9 +132,9 @@ export function Canasta({ genericos }: { genericos: Generico[] }) {
       )}
 
       {sinPrecios.length > 0 && (
-        <div className="flex flex-col items-start gap-3 border border-alerta p-4 text-[14px] leading-snug">
+        <div className="flex flex-col items-start gap-3 rounded-xl border-2 border-alerta p-4 text-[14px] leading-snug">
           <p>
-            <strong className="font-semibold text-alerta">Hoy sin precios:</strong> {sinPrecios.join(", ")}. No los
+            <strong className="font-bold text-alerta">Hoy sin precios:</strong> {sinPrecios.join(", ")}. No los
             contamos en la comparación.
           </p>
           <button type="button" className={botonSecundario} onClick={() => quitar(sinPrecios)}>
@@ -131,13 +144,13 @@ export function Canasta({ genericos }: { genericos: Generico[] }) {
       )}
 
       {visibles.length > 0 ? (
-        <ul className="border-t border-linea">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))]">
           {visibles.map((g) => (
-            <FilaProducto key={g.nombre} g={g} />
+            <Producto key={g.nombre} g={g} />
           ))}
         </ul>
       ) : (
-        <p className="border-y border-linea py-8 text-[15px] text-tinta-suave">
+        <p className="rounded-xl bg-fondo px-5 py-10 text-[16px] text-tinta-suave">
           {texto
             ? `No encontramos "${busqueda.trim()}". Probá con otra palabra.`
             : "Tu canasta está vacía. Tocá una categoría y sumá productos con el +."}

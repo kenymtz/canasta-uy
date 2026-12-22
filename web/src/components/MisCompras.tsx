@@ -6,6 +6,7 @@ import { contar, formatoFecha, formatoPlata } from "../lib/formato";
 import { useCompras } from "../store/compras";
 import { Confirmar } from "./Confirmar";
 import { botonTexto } from "./estilos";
+import { Precio } from "./Precio";
 
 const porcentaje = (n: number) => `${Math.abs(Math.round(n * 100)).toLocaleString("es-UY")} %`;
 
@@ -51,7 +52,7 @@ function FilaCompra({ compra, compras }: { compra: Compra; compras: Compra[] }) 
         className="grid w-full grid-cols-[1fr_auto_auto] items-center gap-3 py-3.5 text-left"
       >
         <span className="min-w-0">
-          <span className="block truncate text-[16px] font-medium">{donde(compra)}</span>
+          <span className="block truncate text-[16px] font-bold">{donde(compra)}</span>
           <span className="block text-[12.5px] text-tinta-suave">
             <span className="numeros">{formatoFecha(compra.fecha)}</span>
             {compra.productos.length > 0 && `, ${contar(compra.productos.length, "producto")}`}
@@ -62,7 +63,7 @@ function FilaCompra({ compra, compras }: { compra: Compra; compras: Compra[] }) 
             </span>
           )}
         </span>
-        <span className="numeros text-[17px] font-semibold tracking-[-0.02em]">{formatoPlata(compra.total)}</span>
+        <Precio monto={compra.total} className="text-[24px]" />
         <CaretDown size={16} className={`text-tinta-suave transition-transform duration-200 ${abierta ? "rotate-180" : ""}`} aria-hidden />
       </button>
 
@@ -117,8 +118,8 @@ export function MisCompras() {
 
   return (
     <section aria-labelledby="titulo-compras" className="flex flex-col">
-      <div className="flex items-baseline justify-between gap-3 border-b border-tinta pb-3">
-        <h2 id="titulo-compras" className="text-[22px] font-semibold tracking-[-0.03em]">
+      <div className="flex items-baseline justify-between gap-3 border-b-2 border-tinta pb-2">
+        <h2 id="titulo-compras" className="subtitulo">
           Tu historial
         </h2>
         <span className="numeros text-[14px] text-tinta-suave">{contar(compras.length, "compra")}</span>

@@ -45,7 +45,7 @@ function TicketEjemplo() {
             </div>
           ))}
           <div className="my-1 border-t border-linea" />
-          <div className="mx-auto mt-1 mb-1 p-0.5 bg-acento text-[#0a0a0a]">
+          <div className="mx-auto mt-1 mb-1 rounded-md bg-rosa p-0.5 text-botella">
             <QrCode size={52} weight="regular" />
           </div>
         </div>
@@ -91,7 +91,7 @@ export function OpcionQr({ onLeido }: { onLeido: (compra: CompraQr) => void }) {
 
       {estado.fase === "leido" ? (
         <div className="aparecer flex flex-col gap-3" aria-live="polite">
-          <p className="flex items-center gap-1.5 text-[14px] font-semibold text-baja">
+          <p className="flex items-center gap-1.5 text-[14px] font-bold text-baja">
             <CheckCircle size={18} weight="fill" aria-hidden />
             Leímos tu {estado.compra.tipo}
           </p>

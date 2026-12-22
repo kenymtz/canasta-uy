@@ -90,11 +90,11 @@ function ElegirComercio({
   const opcion = (id: string, activo: boolean, titulo: string, detalle: string | null, alElegir: () => void) => (
     <label
       key={id}
-      className={`flex cursor-pointer items-start gap-3 border px-3 py-3 ${
+      className={`flex cursor-pointer items-start gap-3 rounded-lg border-2 px-3 py-3 ${
         activo ? "border-tinta bg-fondo" : "border-linea hover:border-tinta"
       }`}
     >
-      <input type="radio" name="comercio-compra" checked={activo} onChange={alElegir} className="mt-1 accent-tinta" />
+      <input type="radio" name="comercio-compra" checked={activo} onChange={alElegir} className="mt-1 accent-tomate" />
       <span className="min-w-0">
         <span className="block text-[14px] leading-snug font-medium">{titulo}</span>
         {detalle && <span className="block text-[12.5px] text-tinta-suave">{detalle}</span>}
@@ -169,8 +169,8 @@ export function ConfirmarCompra({ borrador, ubicacion, onIrA, onGuardada, onDesc
   }
 
   return (
-    <div className="aparecer flex flex-col gap-5 border border-tinta p-4 sm:p-6" aria-live="polite">
-      <h3 className="text-[22px] font-semibold tracking-[-0.03em]">Tu compra</h3>
+    <div className="aparecer flex flex-col gap-5 rounded-xl border-2 border-tinta p-4 sm:p-6" aria-live="polite">
+      <h3 className="subtitulo">Tu compra</h3>
 
       <dl className="grid grid-cols-3 gap-2 text-[13px]">
         <div className="flex flex-col gap-0.5">
@@ -185,7 +185,7 @@ export function ConfirmarCompra({ borrador, ubicacion, onIrA, onGuardada, onDesc
                 max={hoy()}
                 onChange={(e) => e.target.value && setFechaManual(e.target.value)}
                 aria-label="Fecha de la compra"
-                className="numeros h-10 w-full border border-linea bg-panel px-1.5 text-[14px]"
+                className="numeros h-10 w-full rounded-lg border-2 border-linea bg-panel px-1.5 text-[14px]"
               />
             )}
           </dd>

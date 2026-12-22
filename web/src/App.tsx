@@ -1,10 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 import { Canasta } from "./components/Canasta";
-import { Encabezado } from "./components/Encabezado";
+import { Encabezado, type Paso } from "./components/Encabezado";
 import { botonPrincipal, botonSecundario } from "./components/estilos";
 import { Limite } from "./components/Limite";
-import { type Paso, Pasos } from "./components/Pasos";
 import { Resultados } from "./components/Resultados";
 import { Siguiente } from "./components/Siguiente";
 import { PUNTO_EN_EL_MAPA, Ubicacion } from "./components/Ubicacion";
@@ -20,9 +19,17 @@ import { useCanasta } from "./store/canasta";
 const Mapa = lazy(() => import("./components/Mapa").then((m) => ({ default: m.Mapa })));
 const Compras = lazy(() => import("./components/Compras").then((m) => ({ default: m.Compras })));
 
-// El mapa en el celular, según el paso. svh y no dvh: así no cambia de tamaño cuando el
-// navegador esconde su barra al bajar
-const ALTO_MAPA = { donde: "order-last h-[60svh]", canasta: "invisible h-0", precios: "h-[32svh]" };
+// Escritorio: panel a la izquierda, con su propio scroll, y mapa a la derecha. El panel es ancho
+// en la portada y para elegir productos; al ver precios, el protagonista es el mapa.
+const COLUMNAS = {
+  donde: "lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]",
+  canasta: "lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]",
+  precios: "lg:grid-cols-[480px_minmax(0,1fr)]",
+};
+// Celular: el mapa va debajo al elegir el lugar (primero, la pregunta), arriba al ver precios, y
+// se esconde al elegir productos, que necesita toda la pantalla. svh y no dvh: así no cambia de
+// tamaño cuando el navegador esconde su barra al bajar
+const ALTO_MAPA = { donde: "order-last h-[60svh]", canasta: "invisible h-0", precios: "h-[34svh]" };
 
 const recargar = (
   <button type="button" className={botonSecundario} onClick={() => location.reload()}>
@@ -77,25 +84,19 @@ export default function App() {
 
   const mejor = cotizacion.resultados[0];
   const pasos: Paso[] = [
-    { vista: "donde", titulo: "Dónde", valor: ubicacion && ubicacion.ciudad },
-    { vista: "canasta", titulo: "Canasta", valor: cantidad > 0 ? contar(cantidad, "producto") : null },
+    { vista: "donde", titulo: "Dónde", valor: ubicacion ? ubicacion.ciudad : "Falta elegir" },
+    { vista: "canasta", titulo: "Canasta", valor: cantidad > 0 ? contar(cantidad, "producto") : "Falta elegir" },
     { vista: "precios", titulo: "Precios", valor: mejor ? formatoPlata(mejor.total) : "Sin comparar" },
   ];
 
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh">
-      <Encabezado enCompras={enCompras} />
+      <Encabezado pasos={pasos} actual={vista} />
 
-      {!enCompras && (
-        // Escritorio: mapa a la izquierda y panel con su propio scroll a la derecha.
-        // Celular: el mapa va debajo al elegir el lugar (primero, la pregunta), arriba al ver
-        // precios, y se esconde al elegir productos, que necesita toda la pantalla.
-        <main className="flex flex-1 flex-col lg:grid lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_520px]">
-          <section
-            aria-label="Mapa de comercios"
-            className={`overflow-hidden lg:visible lg:order-none lg:h-full ${ALTO_MAPA[vista]}`}
-          >
-            <div className={`bg-fondo lg:h-full ${vista === "donde" ? "h-[60svh]" : "h-[32svh]"}`}>
+      {vista !== "compras" && (
+        <main className={`flex flex-1 flex-col lg:grid lg:min-h-0 ${COLUMNAS[vista]}`}>
+          <section aria-label="Mapa de comercios" className={`overflow-hidden lg:visible lg:order-last lg:h-full ${ALTO_MAPA[vista]}`}>
+            <div className={`bg-fondo lg:h-full ${vista === "donde" ? "h-[60svh]" : "h-[34svh]"}`}>
               <Limite
                 alternativa={
                   <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center text-[15px]">
@@ -118,8 +119,7 @@ export default function App() {
             </div>
           </section>
 
-          <div ref={panel} className="flex flex-col border-linea max-lg:grow lg:overflow-y-auto lg:border-l">
-            <Pasos pasos={pasos} actual={vista} />
+          <div ref={panel} className="flex flex-col border-tinta max-lg:grow lg:overflow-y-auto lg:border-r-2">
             {catalogo.fase === "error" ? (
               <div className="flex flex-col items-start gap-6 px-5 py-8 lg:px-8" role="alert">
                 <h1 className="titular text-[clamp(2.25rem,10vw,3.25rem)]">No pudimos cargar los precios</h1>
@@ -144,6 +144,7 @@ export default function App() {
                   a={ubicacion ? "precios" : "donde"}
                   texto={ubicacion ? "Ver dónde conviene" : "Elegir dónde estoy"}
                   falta={cantidad > 0 ? null : "Sumá al menos un producto"}
+                  productos={Object.keys(items)}
                 />
               </>
             ) : (

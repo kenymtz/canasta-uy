@@ -1,7 +1,9 @@
 import {
   AttributionControl,
+  type ExpressionSpecification,
   type FilterSpecification,
   type GeoJSONSource,
+  type LayerSpecification,
   Map as MapaML,
   Marker,
   NavigationControl,
@@ -35,10 +37,11 @@ const URUGUAY: [[number, number], [number, number]] = [
   [-58.45, -35.0],
   [-53.1, -30.1],
 ];
-// Rectángulo de Uruguay con un margen chico: el mapa no se puede mover ni alejar fuera de él
+// Hasta dónde se puede mover el mapa. El margen es amplio porque en una pantalla angosta y alta
+// Uruguay entero entra recién con bastante espacio arriba y abajo
 const LIMITES_URUGUAY: [[number, number], [number, number]] = [
-  [-59.0, -35.3],
-  [-52.6, -29.7],
+  [-64, -38.5],
+  [-47.5, -26.5],
 ];
 const MAX_ETIQUETAS = 15; // con más, el mapa se vuelve ilegible
 
@@ -84,27 +87,140 @@ const sinMovimiento = () => window.matchMedia("(prefers-reduced-motion: reduce)"
 const token = (nombre: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
 
+const VACIO: FeatureCollection = { type: "FeatureCollection", features: [] };
+const NINGUNO: FilterSpecification = ["==", ["get", "nombre"], ""];
+
+const puntos = (comercios: Array<{ lat: number; lon: number }>): FeatureCollection => ({
+  type: "FeatureCollection",
+  features: comercios.map((c) => ({
+    type: "Feature",
+    properties: {},
+    geometry: { type: "Point", coordinates: [c.lon, c.lat] },
+  })),
+});
+
+/** Un valor que cambia con el zoom: conZoom([6, 0.7], [11, 0]) va de 0,7 a 0 al acercarse. */
+const conZoom = (...paradas: Array<[zoom: number, valor: number]>): ExpressionSpecification => [
+  "interpolate",
+  ["linear"],
+  ["zoom"],
+  ...paradas.flat(),
+];
+
 /**
- * Tiñe el fondo del mapa con el color de la web y agrega las capas propias. El contorno del país
+ * Pinta el mapa base con los colores de la web y agrega las capas propias. El contorno del país
  * llega después: para entonces el mapa puede haberse cerrado, y tocarlo daría error.
  */
 function prepararEstilo(mapa: MapaML, sigueEnPantalla: () => boolean) {
-  const capasBase = mapa.getStyle().layers;
-  for (const capa of capasBase) {
-    if (capa.type === "background") mapa.setPaintProperty(capa.id, "background-color", token("--color-fondo"));
-    // Los límites del mapa base son grises y punteados; se reemplazan por los propios
-    if (capa.id.startsWith("boundary")) mapa.setLayoutProperty(capa.id, "visibility", "none");
-  }
-  const acento = token("--color-acento");
+  const base = mapa.getStyle().layers;
+  const fondo = token("--color-fondo");
   const tinta = token("--color-tinta");
+  const tomate = token("--color-tomate");
 
-  // Las capas propias (máscara, límites, radio) van por debajo de los nombres del mapa, para
-  // que ninguna línea tape un nombre; solo los puntos de los comercios van encima.
-  const debajoDeLosNombres = capasBase.find((c) => c.type === "symbol")?.id;
+  for (const { id, type } of base) {
+    if (type === "background") mapa.setPaintProperty(id, "background-color", fondo);
+    if (id === "water") mapa.setPaintProperty(id, "fill-color", oscuro() ? "#16364a" : token("--color-celeste"));
+    if (/park|wood/.test(id)) mapa.setPaintProperty(id, "fill-color", oscuro() ? "#1f3b2c" : "#dcebd0");
+    if (type === "symbol") {
+      mapa.setPaintProperty(id, "text-color", tinta);
+      mapa.setPaintProperty(id, "text-halo-color", token("--color-panel"));
+    }
+    // Los límites del mapa base son grises y punteados; se reemplazan por los propios
+    if (id.startsWith("boundary")) mapa.setLayoutProperty(id, "visibility", "none");
+  }
+
+  mapa.addSource("mascara", { type: "geojson", data: VACIO });
+  mapa.addSource("departamentos", { type: "geojson", data: rutaPublica("geo/departamentos.geojson") });
+  mapa.addSource("uruguay", { type: "geojson", data: rutaPublica("geo/uruguay.geojson") });
+  mapa.addSource("todos", { type: "geojson", data: VACIO });
+  mapa.addSource("radio", { type: "geojson", data: VACIO });
+  mapa.addSource("comercios", { type: "geojson", data: VACIO });
+
+  // De abajo hacia arriba. Todas van entre las calles y los nombres del mapa, para que ninguna
+  // tape un nombre; solo los puntos de los comercios van encima
+  const primerNombre = base[base.map((c) => c.type === "symbol").lastIndexOf(false) + 1]?.id;
+  const nombres = base.filter((c) => c.type === "symbol").map((c) => c.id);
+  const capas: LayerSpecification[] = [
+    {
+      id: "fuera-de-uruguay",
+      type: "fill",
+      source: "mascara",
+      // Fuerte en la vista de país; se desvanece al acercarse a una ciudad, donde el contorno
+      // simplificado ya no coincide exactamente con la costa o el río
+      paint: { "fill-color": oscuro() ? "#0a1511" : "#ffffff", "fill-opacity": conZoom([6, 0.75], [9, 0.45], [11, 0]) },
+    },
+    {
+      id: "departamento-elegido",
+      type: "fill",
+      source: "departamentos",
+      filter: NINGUNO, // lo cambia el componente
+      paint: { "fill-color": token("--color-rosa"), "fill-opacity": conZoom([6, 0.8], [9, 0.35], [11, 0]) },
+    },
+    {
+      id: "zonas",
+      type: "heatmap",
+      source: "todos",
+      layout: { visibility: "none" },
+      paint: {
+        // La mancha de cada comercio crece junto con el mapa
+        "heatmap-radius": conZoom([5, 12], [8, 26], [11, 42], [14, 90]),
+        "heatmap-intensity": conZoom([5, 0.35], [8, 0.35], [11, 0.2], [14, 0.3]),
+        "heatmap-opacity": 0.8,
+        // Los mismos colores que .escala-zonas en styles.css
+        "heatmap-color": [
+          "interpolate",
+          ["linear"],
+          ["heatmap-density"],
+          0,
+          "rgba(255, 179, 207, 0)",
+          0.08,
+          token("--color-rosa"),
+          0.35,
+          "#f7728f",
+          0.65,
+          tomate,
+          1,
+          "#6d0f1c",
+        ],
+      },
+    },
+    {
+      id: "limites-departamentos",
+      type: "line",
+      source: "departamentos",
+      paint: { "line-color": tinta, "line-opacity": conZoom([6, 0.35], [10, 0.2], [12, 0]), "line-width": 1 },
+    },
+    {
+      id: "limite-elegido",
+      type: "line",
+      source: "departamentos",
+      filter: NINGUNO,
+      paint: { "line-color": tinta, "line-opacity": conZoom([8, 1], [10, 0]), "line-width": 2 },
+    },
+    {
+      id: "limite-uruguay",
+      type: "line",
+      source: "uruguay",
+      paint: { "line-color": tinta, "line-opacity": conZoom([6, 1], [10, 0]), "line-width": 2 },
+    },
+    { id: "radio-relleno", type: "fill", source: "radio", paint: { "fill-color": tomate, "fill-opacity": 0.05 } },
+    { id: "radio-borde", type: "line", source: "radio", paint: { "line-color": tomate, "line-width": 2.5 } },
+  ];
+  for (const capa of capas) mapa.addLayer(capa, primerNombre);
+  mapa.addLayer({
+    id: "comercios",
+    type: "circle",
+    source: "comercios",
+    paint: {
+      "circle-radius": 4.5,
+      "circle-color": tinta,
+      "circle-stroke-color": token("--color-panel"),
+      "circle-stroke-width": 1.5,
+    },
+  });
 
   // Solo los nombres de lugares dentro de Uruguay: se suma la condición "within" al filtro
   // que ya trae cada capa de texto del mapa base
-  const nombres = capasBase.filter((c) => c.type === "symbol").map((c) => c.id);
   PAIS.then((pais) => {
     if (!pais || !sigueEnPantalla()) return;
     mapa.getSource<GeoJSONSource>("mascara")?.setData(mascara(pais));
@@ -115,91 +231,6 @@ function prepararEstilo(mapa: MapaML, sigueEnPantalla: () => boolean) {
       mapa.setFilter(id, (filtro ? ["all", filtro, dentro] : dentro) as FilterSpecification);
     }
   });
-
-  if (!mapa.getSource("mascara")) {
-    mapa.addSource("mascara", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-    mapa.addLayer({
-      id: "fuera-de-uruguay",
-      type: "fill",
-      source: "mascara",
-      // Fuerte en la vista de país; se desvanece al acercarse a una ciudad, donde el contorno
-      // simplificado ya no coincide exactamente con la costa o el río
-      paint: {
-        "fill-color": token("--color-fondo"),
-        "fill-opacity": ["interpolate", ["linear"], ["zoom"], 6, oscuro() ? 0.8 : 0.72, 9, 0.45, 11, 0],
-      },
-    }, debajoDeLosNombres);
-  }
-  if (!mapa.getSource("departamentos")) {
-    mapa.addSource("departamentos", { type: "geojson", data: rutaPublica("geo/departamentos.geojson") });
-    mapa.addSource("uruguay", { type: "geojson", data: rutaPublica("geo/uruguay.geojson") });
-    // El departamento elegido se tiñe; el filtro se actualiza desde el componente
-    mapa.addLayer({
-      id: "departamento-elegido",
-      type: "fill",
-      source: "departamentos",
-      filter: ["==", ["get", "nombre"], ""],
-      paint: { "fill-color": acento, "fill-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0.7, 9, 0.35, 11, 0] },
-    }, debajoDeLosNombres);
-    mapa.addLayer({
-      id: "limites-departamentos",
-      type: "line",
-      source: "departamentos",
-      paint: {
-        "line-color": token("--color-tinta-suave"),
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0.6, 10, 0.3, 12, 0],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 5, 0.9, 10, 1.6],
-      },
-    }, debajoDeLosNombres);
-    mapa.addLayer({
-      id: "limite-elegido",
-      type: "line",
-      source: "departamentos",
-      filter: ["==", ["get", "nombre"], ""],
-      paint: {
-        "line-color": tinta,
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 8, 1, 10, 0],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1.5, 10, 2.5],
-      },
-    }, debajoDeLosNombres);
-    mapa.addLayer({
-      id: "limite-uruguay",
-      type: "line",
-      source: "uruguay",
-      paint: {
-        "line-color": tinta,
-        "line-opacity": ["interpolate", ["linear"], ["zoom"], 6, 0.75, 10, 0],
-        "line-width": ["interpolate", ["linear"], ["zoom"], 5, 1.3, 10, 2.2],
-      },
-    }, debajoDeLosNombres);
-  }
-  if (!mapa.getSource("radio")) {
-    mapa.addSource("radio", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-    mapa.addLayer(
-      { id: "radio-relleno", type: "fill", source: "radio", paint: { "fill-color": acento, "fill-opacity": 0.08 } },
-      debajoDeLosNombres,
-    );
-    mapa.addLayer({
-      id: "radio-borde",
-      type: "line",
-      source: "radio",
-      paint: { "line-color": tinta, "line-width": 1.5 },
-    }, debajoDeLosNombres);
-  }
-  if (!mapa.getSource("comercios")) {
-    mapa.addSource("comercios", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-    mapa.addLayer({
-      id: "comercios",
-      type: "circle",
-      source: "comercios",
-      paint: {
-        "circle-radius": 4,
-        "circle-color": tinta,
-        "circle-stroke-color": token("--color-panel"),
-        "circle-stroke-width": 1.5,
-      },
-    });
-  }
 }
 
 /**
@@ -225,13 +256,15 @@ function evitarSolapes(etiquetas: Marker[]) {
 export function Mapa({ ubicacion, radioKm, resultados, seleccionado, onSeleccionar, onElegirPunto }: Props) {
   const contenedor = useRef<HTMLDivElement>(null);
   const mapa = useRef<MapaML | null>(null);
+  const [zonas, setZonas] = useState(false);
   const [comercios, setComercios] = useState<Comercio[]>([]);
   // Sube cada vez que el estilo termina de cargar (también tras un cambio de tema), para que
   // los efectos que usan las capas propias se vuelvan a aplicar
   const [listo, setListo] = useState(0);
   const etiquetas = useRef<Marker[]>([]);
   const puntoUsuario = useRef<Marker | null>(null);
-  // Vuelve a mostrar la zona elegida entera (al elegirla y cuando el mapa cambia de tamaño)
+  // Vuelve a mostrar la zona elegida entera (al elegirla y cuando el mapa cambia de tamaño).
+  // Abajo deja lugar para el botón de las zonas
   const encuadrar = useRef((_duracion: number) => {});
   // Las funciones del padre cambian en cada render; el mapa usa siempre la última
   const callbacks = useRef({ onSeleccionar, onElegirPunto });
@@ -271,7 +304,7 @@ export function Mapa({ ubicacion, radioKm, resultados, seleccionado, onSeleccion
     mapa.current = m;
 
     // Cuando cambia el tema (botón o sistema), el mapa cambia de estilo
-    const observador = new MutationObserver(() => m.setStyle(oscuro() ? ESTILOS.oscuro : ESTILOS.claro));
+    const observador = new MutationObserver(() => m.setStyle(oscuro() ? ESTILOS.oscuro : ESTILOS.claro, { diff: false }));
     observador.observe(document.documentElement, { attributes: true, attributeFilter: ["data-tema"] });
 
     return () => {
@@ -301,17 +334,17 @@ export function Mapa({ ubicacion, radioKm, resultados, seleccionado, onSeleccion
     const fuente = m.getSource<GeoJSONSource>("radio");
     puntoUsuario.current?.remove();
     if (!ubicacion) {
-      fuente?.setData({ type: "FeatureCollection", features: [] });
-      encuadrar.current = () => {};
+      fuente?.setData(VACIO);
+      encuadrar.current = (duration) => m.fitBounds(URUGUAY, { padding: 24, duration });
       return;
     }
     fuente?.setData(circulo(ubicacion.lat, ubicacion.lon, radioKm));
     const punto = document.createElement("div");
     punto.setAttribute("aria-label", "Tu ubicación");
-    punto.className = "size-5 rounded-full border-[5px] border-tinta bg-acento";
+    punto.className = "size-6 rounded-full border-[6px] border-tinta bg-panel";
     puntoUsuario.current = new Marker({ element: punto }).setLngLat([ubicacion.lon, ubicacion.lat]).addTo(m);
     const limites = limitesCirculo(ubicacion.lat, ubicacion.lon, radioKm);
-    encuadrar.current = (duration) => m.fitBounds(limites, { padding: 24, duration });
+    encuadrar.current = (duration) => m.fitBounds(limites, { padding: { top: 24, right: 24, bottom: 72, left: 24 }, duration });
     encuadrar.current(sinMovimiento() ? 0 : 700);
   }, [ubicacion, radioKm, listo]);
 
@@ -324,19 +357,31 @@ export function Mapa({ ubicacion, radioKm, resultados, seleccionado, onSeleccion
     m.setFilter("limite-elegido", filtro);
   }, [ubicacion?.departamento, listo]);
 
-  // Comercios cercanos como puntos chicos
+  // Comercios cercanos como puntos chicos; con las zonas prendidas molestan
   useEffect(() => {
     const m = mapa.current;
     if (!m || !listo) return;
-    m.getSource<GeoJSONSource>("comercios")?.setData({
-      type: "FeatureCollection",
-      features: comercios.map((c) => ({
-        type: "Feature",
-        properties: {},
-        geometry: { type: "Point", coordinates: [c.lon, c.lat] },
-      })),
-    });
-  }, [comercios, listo]);
+    m.getSource<GeoJSONSource>("comercios")?.setData(puntos(zonas ? [] : comercios));
+  }, [comercios, zonas, listo]);
+
+  // Zonas con más comercios: los de todo el país, no solo los del radio
+  useEffect(() => {
+    const m = mapa.current;
+    if (!m || !listo) return;
+    m.setLayoutProperty("zonas", "visibility", zonas ? "visible" : "none");
+    evitarSolapes(etiquetas.current);
+    if (!zonas) return;
+    let vigente = true;
+    api
+      .todosLosComercios()
+      .then((todos) => {
+        if (vigente) m.getSource<GeoJSONSource>("todos")?.setData(puntos(todos));
+      })
+      .catch(() => vigente && setZonas(false));
+    return () => {
+      vigente = false;
+    };
+  }, [zonas, listo]);
 
   // Etiquetas con el total de cada comercio cotizado
   useEffect(() => {
@@ -361,22 +406,49 @@ export function Mapa({ ubicacion, radioKm, resultados, seleccionado, onSeleccion
       );
       boton.dataset.activo = String(r.establecimiento_id === seleccionado);
       boton.className = [
-        "numeros cursor-pointer whitespace-nowrap",
+        "etiqueta precio numeros cursor-pointer",
+        // Con las zonas prendidas queda solo la etiqueta del mejor, para no taparlas
+        i > 0 ? "group-data-[zonas=true]:hidden" : "",
         i === 0 && completo
-          ? "sobre-amarillo px-3 py-1.5 text-[16px] font-semibold"
+          ? "bg-tomate px-3 py-1.5 text-[24px] leading-none text-white [--punta:var(--color-tomate)]"
           : completo
-            ? "bg-tinta px-2 py-1 text-[13px] font-medium text-panel"
-            : "border border-tinta bg-panel px-2 py-1 text-[13px] text-tinta",
+            ? "bg-tinta px-2 py-1 text-[16px] leading-tight text-panel [--punta:var(--color-tinta)]"
+            : "bg-panel px-2 py-1 text-[15px] leading-tight text-tinta [--punta:var(--color-panel)]",
         r.establecimiento_id === seleccionado ? "outline-2 outline-offset-2 outline-tinta" : "",
       ].join(" ");
       boton.addEventListener("click", () => callbacks.current.onSeleccionar(r.establecimiento_id));
       // El mejor queda arriba de los demás
       boton.style.zIndex = String(MAX_ETIQUETAS - i);
-      etiquetas.current.push(new Marker({ element: boton }).setLngLat([c.lon, c.lat]).addTo(m));
+      etiquetas.current.push(new Marker({ element: boton, anchor: "bottom", offset: [0, -6] }).setLngLat([c.lon, c.lat]).addTo(m));
     });
     requestAnimationFrame(() => evitarSolapes(etiquetas.current));
   }, [resultados, comercios, seleccionado]);
 
-  return <div ref={contenedor} className="h-full w-full" />;
+  return (
+    <div className="relative h-full w-full">
+      <div ref={contenedor} data-zonas={zonas} className="group h-full w-full" />
+      <div className="absolute bottom-3 left-3 z-20 overflow-hidden rounded-xl border-2 border-tinta bg-panel">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={zonas}
+          onClick={() => setZonas(!zonas)}
+          className="flex h-11 items-center gap-3 px-3 text-[14px] font-bold hover:bg-fondo"
+        >
+          <span className={`flex h-6 w-10 items-center rounded-full p-1 transition-colors ${zonas ? "bg-tomate" : "bg-tinta-suave"}`} aria-hidden>
+            <span className={`size-4 rounded-full bg-white transition-transform duration-200 ${zonas ? "translate-x-4" : ""}`} />
+          </span>
+          Zonas con más comercios
+        </button>
+        {zonas && (
+          <div className="aparecer flex items-center gap-2 px-3 pb-3 text-[13px] font-medium">
+            Menos
+            <span className="escala-zonas h-3 flex-1 rounded-full" aria-hidden />
+            Más
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
 

@@ -1,4 +1,4 @@
-import "@fontsource-variable/geist";
+import "@fontsource-variable/archivo/wdth.css";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./styles.css";
 

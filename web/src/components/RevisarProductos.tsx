@@ -57,7 +57,7 @@ export function RevisarProductos({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="border border-linea p-4">
+      <div className="rounded-xl border-2 border-linea p-4">
         <p className="mb-3 text-[14px] leading-snug text-tinta-suave">
           <strong className="font-medium text-tinta">Revisá antes de guardar:</strong> el lector puede equivocarse.
           Corregí lo que esté mal, borrá lo que no sea un producto y agregá lo que falte.

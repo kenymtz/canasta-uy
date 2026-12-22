@@ -1,9 +1,11 @@
-import { useMemo } from "react";
+import { type CSSProperties, useMemo } from "react";
 
 import type { Ciudad } from "../lib/api";
-import { contar, formatoFecha } from "../lib/formato";
+import { formatoFecha } from "../lib/formato";
 import { RADIO_MAXIMO, RADIO_MINIMO, useCanasta } from "../store/canasta";
+import { Envase } from "./Envase";
 import { campo } from "./estilos";
+import { Estrella } from "./Estrella";
 
 export const PUNTO_EN_EL_MAPA = "Punto en el mapa";
 
@@ -13,6 +15,39 @@ interface Props {
 }
 
 const alfabetico = (a: string, b: string) => a.localeCompare(b, "es");
+
+const EN_EL_ESTANTE = [
+  "Yerba mate",
+  "Aceite de girasol",
+  "Huevos",
+  "Fideos semolados",
+  "Vino tinto",
+  "Banana",
+  "Detergente para vajilla",
+  "Café molido",
+  "Tomate",
+];
+
+/** La góndola de la portada, con el cartel de cuántos comercios se comparan. */
+function Estante({ comercios }: { comercios: number }) {
+  return (
+    <div className="relative flex items-end justify-between border-b-8 border-botella px-5 lg:border-b-12 lg:px-8">
+      {EN_EL_ESTANTE.map((nombre, i) => (
+        <div
+          key={nombre}
+          style={{ "--orden": i } as CSSProperties}
+          className={`apoyar w-[14%] lg:w-[9.5%] ${i > 4 ? "max-lg:hidden" : ""}`}
+        >
+          <Envase nombre={nombre} className="block w-full" />
+        </div>
+      ))}
+      <Estrella className="pegar mb-3 size-19 rotate-8 text-manteca lg:mb-4 lg:size-32">
+        <p className="precio text-[26px] leading-none lg:text-[40px]">{comercios}</p>
+        <p className="text-[10px] leading-none font-bold lg:text-[14px]">comercios</p>
+      </Estrella>
+    </div>
+  );
+}
 
 /** Paso 1: la portada y dónde estás. */
 export function Ubicacion({ ciudades, ultimoPrecio }: Props) {
@@ -35,26 +70,26 @@ export function Ubicacion({ ciudades, ultimoPrecio }: Props) {
 
   return (
     <>
-      <div className="sobre-amarillo flex flex-col gap-5 px-5 pt-8 pb-7 lg:px-8 lg:pt-12 lg:pb-9">
-        <h1 tabIndex={-1} className="titular text-[clamp(2.75rem,13vw,4.25rem)] outline-none">
-          ¿Dónde te sale más barata la compra?
-        </h1>
-        <p className="max-w-[38ch] text-[16px] leading-snug">
-          Armá tu canasta y te decimos en qué comercio cerca tuyo pagás menos. Precios oficiales de{" "}
-          {contar(comercios, "comercio")} al {formatoFecha(ultimoPrecio)}.
-        </p>
+      <div className="sobre-color flex shrink-0 grow flex-col justify-between gap-6 overflow-hidden bg-rosa pt-8 lg:pt-[5.5vh]">
+        <div className="flex flex-col gap-4 px-5 lg:gap-6 lg:px-8">
+          <h1 tabIndex={-1} className="titular text-[clamp(2.25rem,11.2vw,4rem)] outline-none lg:text-[clamp(3rem,min(5.6vw,8.5vh),6.5rem)]">
+            ¿Dónde te sale más barata la compra?
+          </h1>
+          <p className="max-w-[40ch] text-[16px] leading-snug font-medium text-pretty lg:text-[19px]">
+            Armá tu canasta y te decimos en qué comercio cerca tuyo pagás menos. Precios oficiales al{" "}
+            {formatoFecha(ultimoPrecio)}.
+          </p>
+        </div>
+        <Estante comercios={comercios} />
       </div>
 
-      <section aria-labelledby="titulo-donde" className="flex flex-col gap-5 px-5 py-7 lg:px-8">
-        <div className="flex flex-col gap-1">
-          <h2 id="titulo-donde" className="text-[22px] font-semibold tracking-[-0.03em]">
-            Dónde estás
-          </h2>
-          <p className="text-[15px] text-tinta-suave">Elegí tu ciudad o tocá el mapa.</p>
-        </div>
+      <section aria-labelledby="titulo-donde" className="flex shrink-0 flex-col gap-4 px-5 py-6 lg:px-8">
+        <h2 id="titulo-donde" className="subtitulo">
+          Elegí tu ciudad o tocá el mapa
+        </h2>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="flex flex-col gap-1.5 text-[14px] font-medium">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <label className="flex flex-col gap-1.5 text-[14px] font-bold">
             Departamento
             <select className={campo} value={departamento} onChange={(e) => elegirDepartamento(e.target.value)}>
               <option value="" disabled>
@@ -67,7 +102,7 @@ export function Ubicacion({ ciudades, ultimoPrecio }: Props) {
           </label>
 
           {ubicacion && (
-            <label className="aparecer flex flex-col gap-1.5 text-[14px] font-medium">
+            <label className="aparecer flex flex-col gap-1.5 text-[14px] font-bold">
               Ciudad
               <select
                 className={campo}
@@ -81,24 +116,24 @@ export function Ubicacion({ ciudades, ultimoPrecio }: Props) {
               </select>
             </label>
           )}
-        </div>
 
-        {ubicacion && (
-          <label className="aparecer flex flex-col gap-1 text-[14px] font-medium">
-            <span className="flex justify-between">
-              Hasta dónde te movés
-              <span className="numeros">{radioKm} km</span>
-            </span>
-            <input
-              type="range"
-              min={RADIO_MINIMO}
-              max={RADIO_MAXIMO}
-              value={radioKm}
-              onChange={(e) => setRadio(Number(e.target.value))}
-              className="h-11 w-full accent-tinta"
-            />
-          </label>
-        )}
+          {ubicacion && (
+            <label className="aparecer flex flex-col gap-1.5 text-[14px] font-bold">
+              <span className="flex justify-between gap-2">
+                Hasta dónde te movés
+                <span className="numeros">{radioKm} km</span>
+              </span>
+              <input
+                type="range"
+                min={RADIO_MINIMO}
+                max={RADIO_MAXIMO}
+                value={radioKm}
+                onChange={(e) => setRadio(Number(e.target.value))}
+                className="h-12 w-full accent-tomate"
+              />
+            </label>
+          )}
+        </div>
       </section>
     </>
   );

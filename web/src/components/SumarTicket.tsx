@@ -41,8 +41,8 @@ function Guardada({ compra }: { compra: Compra }) {
         : `Gastaste ${formatoPlata(Math.abs(monto))} ${monto > 0 ? "más" : "menos"} ${cuando}.`;
   }
   return (
-    <div className="sobre-amarillo aparecer flex flex-col gap-1 p-4 sm:p-6" role="status">
-      <p className="text-[20px] font-semibold tracking-[-0.03em]">Compra guardada</p>
+    <div className="sobre-color aparecer flex flex-col gap-1 rounded-xl bg-menta p-4 sm:p-6" role="status">
+      <p className="subtitulo">Compra guardada</p>
       <p className="text-[15px] leading-snug">{mensaje}</p>
     </div>
   );
@@ -64,11 +64,11 @@ export function SumarTicket({ ubicacion }: { ubicacion: Ubicacion | null }) {
 
   return (
     <section aria-labelledby="titulo-ticket" className="flex flex-col gap-5">
-      <h2 id="titulo-ticket" className="text-[22px] font-semibold tracking-[-0.03em]">
+      <h2 id="titulo-ticket" className="subtitulo">
         Sumá un ticket
       </h2>
 
-      <div role="tablist" aria-label="Qué querés sumar" className="grid grid-cols-2 border border-tinta">
+      <div role="tablist" aria-label="Qué querés sumar" className="grid grid-cols-2 overflow-hidden rounded-lg border-2 border-tinta">
         {OPCIONES.map((o) => (
           <button
             key={o.id}
@@ -78,7 +78,7 @@ export function SumarTicket({ ubicacion }: { ubicacion: Ubicacion | null }) {
             aria-selected={o.id === opcion}
             aria-controls="panel-ticket"
             onClick={() => setOpcion(o.id)}
-            className={`h-12 text-[15px] font-medium ${o.id === opcion ? "bg-tinta text-panel" : "hover:bg-fondo"}`}
+            className={`h-12 text-[15px] font-bold ${o.id === opcion ? "bg-tinta text-panel" : "hover:bg-fondo"}`}
           >
             {o.titulo}
           </button>

@@ -38,7 +38,7 @@ export function Cuenta() {
   const aviso = error ?? (usuario && errorNube);
   return (
     <section aria-labelledby="titulo-cuenta" className="flex flex-col items-start gap-4">
-      <h2 id="titulo-cuenta" className="w-full border-b border-tinta pb-3 text-[22px] font-semibold tracking-[-0.03em]">
+      <h2 id="titulo-cuenta" className="w-full border-b-2 border-tinta pb-2 subtitulo">
         Tu cuenta
       </h2>
 
@@ -59,7 +59,7 @@ export function Cuenta() {
       ) : (
         <>
           <p className="text-[15px] leading-snug">
-            Entraste como <strong className="font-semibold">{usuario.email ?? usuario.nombre}</strong>. Tus compras se
+            Entraste como <strong className="font-bold">{usuario.email ?? usuario.nombre}</strong>. Tus compras se
             guardan en tu cuenta.{sincronizando && " Sincronizando..."}
           </p>
           {borrando ? (

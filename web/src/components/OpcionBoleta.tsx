@@ -24,11 +24,11 @@ function BoletaEjemplo() {
       <div className="w-full">
         <div className="ticket flex flex-col gap-1.5 bg-fondo px-3 pt-3" aria-hidden>
           <div className="h-2 w-16 rounded-full bg-linea" />
-          <div className="-mx-1.5 flex flex-col gap-1.5 bg-acento px-1.5 py-1.5">
+          <div className="-mx-1.5 flex flex-col gap-1.5 bg-rosa px-1.5 py-1.5">
             {[18, 14, 20, 12].map((ancho, i) => (
               <div key={i} className="flex justify-between">
-                <div className="h-1.5 rounded-full bg-[#0a0a0a]" style={{ width: `${ancho * 4}px` }} />
-                <div className="h-1.5 w-5 rounded-full bg-[#0a0a0a]" />
+                <div className="h-1.5 rounded-full bg-botella" style={{ width: `${ancho * 4}px` }} />
+                <div className="h-1.5 w-5 rounded-full bg-botella" />
               </div>
             ))}
           </div>
@@ -124,7 +124,7 @@ export function OpcionBoleta({ onListo }: { onListo: (productos: ProductoBoleta[
           </p>
           {/* La caja de la imagen tiene que medir lo mismo que la foto: si sobrara espacio, el
               recorte marcado no coincidiría con la parte que se lee */}
-          <div className="flex justify-center overflow-hidden border border-linea bg-panel">
+          <div className="flex justify-center overflow-hidden rounded-lg border-2 border-linea bg-panel">
             <ReactCrop
               crop={recorte}
               onChange={(px, pct) => {
@@ -150,9 +150,9 @@ export function OpcionBoleta({ onListo }: { onListo: (productos: ProductoBoleta[
       {estado.fase === "leyendo" && (
         <div className="flex flex-col gap-2" aria-live="polite">
           <p className="text-[14px] font-medium">Leyendo tu boleta en el teléfono...</p>
-          <div className="h-2 bg-fondo" aria-hidden>
+          <div className="h-2 overflow-hidden rounded-full bg-fondo" aria-hidden>
             <div
-              className="h-full origin-left bg-tinta transition-transform duration-200"
+              className="h-full origin-left bg-tomate transition-transform duration-200"
               style={{ transform: `scaleX(${estado.progreso})` }}
             />
           </div>
@@ -162,7 +162,7 @@ export function OpcionBoleta({ onListo }: { onListo: (productos: ProductoBoleta[
       {estado.fase === "listo" && (
         <div className="aparecer flex flex-col gap-3" aria-live="polite">
           {estado.lectura.productos.length > 0 && (
-            <p className="flex items-center gap-1.5 text-[14px] font-semibold text-baja">
+            <p className="flex items-center gap-1.5 text-[14px] font-bold text-baja">
               <CheckCircle size={18} weight="fill" aria-hidden />
               {estado.lectura.productos.length === 1
                 ? "Encontramos 1 producto"

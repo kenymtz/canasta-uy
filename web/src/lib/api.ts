@@ -89,6 +89,8 @@ const apiServidor = {
   genericos: () => pedir<Generico[]>("/genericos"),
   comercios: (lat: number, lon: number, radioKm: number) =>
     pedir<Comercio[]>(`/comercios?lat=${lat}&lon=${lon}&radio_km=${radioKm}`),
+  // El servidor busca hasta 50 km a la redonda; la lista completa se publica en public/datos
+  todosLosComercios: apiEstatica.todosLosComercios,
   cotizar: (pedido: PedidoCanasta, signal?: AbortSignal) =>
     pedir<ResultadoComercio[]>("/canasta/cotizar", {
       method: "POST",

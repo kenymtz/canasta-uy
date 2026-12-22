@@ -1,21 +1,28 @@
 @import "tailwindcss";
 
 /* ─── Colores y letra ───────────────────────────────────────────────────────
-   Blanco, negro y un solo color: el amarillo de las etiquetas de oferta. El amarillo marca
-   dos cosas, la pregunta (portada) y la respuesta (el comercio que conviene). Sin sombras,
-   degradados ni esquinas redondeadas.
+   La góndola del súper: rosa para la pregunta, rojo tomate para la respuesta (y para el botón
+   que sigue), verde botella para el texto. Rosa, manteca, celeste y menta son los fondos de los
+   productos. La escala del mapa va del mismo rosa al mismo tomate.
    El tema lo decide data-tema en <html>: lo pone un script de index.html al arrancar. */
 @theme {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --color-fondo: #ececea;
   --color-panel: #ffffff;
-  --color-tinta: #0a0a0a;
-  --color-tinta-suave: #5c5c5c;
-  --color-linea: #d6d6d4;
-  --color-acento: #ffe01a;
-  --color-baja: #0b7038;
+  --color-fondo: #f0f3ec;
+  --color-tinta: #12261f;
+  --color-tinta-suave: #52645c;
+  --color-linea: #d5dcd3;
+  --color-baja: #157340;
   --color-alerta: #b3261e;
+
+  --color-tomate: #d92f14;
+  --color-tomate-fuerte: #b82410;
+  --color-rosa: #ffb3cf;
+  --color-manteca: #ffdf85;
+  --color-celeste: #b9dcff;
+  --color-menta: #c5e8b7;
+  --color-botella: #12261f;
 
   --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -25,24 +32,22 @@
 }
 
 :root[data-tema="oscuro"] {
-  --color-fondo: #1a1a1a;
-  --color-panel: #0a0a0a;
-  --color-tinta: #f5f5f4;
-  --color-tinta-suave: #a3a3a0;
-  --color-linea: #333332;
-  --color-baja: #5fd48f;
-  --color-alerta: #ff8b78;
+  --color-panel: #0d1b16;
+  --color-fondo: #182b23;
+  --color-tinta: #f2f6ef;
+  --color-tinta-suave: #a7b9ae;
+  --color-linea: #2f463b;
+  --color-baja: #6bd896;
+  --color-alerta: #ff8f7d;
   color-scheme: dark;
 }
 
-/* Sobre el amarillo la letra es negra siempre, también en modo oscuro */
-.sobre-amarillo {
-  --color-tinta: #0a0a0a;
-  --color-tinta-suave: #4a4636;
-  --color-linea: #0a0a0a40;
-  --color-alerta: #8f1a12;
-  background: var(--color-acento);
-  color: var(--color-tinta);
+/* Los fondos de color son iguales en los dos temas: encima, la letra va siempre oscura */
+.sobre-color {
+  --color-tinta: var(--color-botella);
+  --color-tinta-suave: #3f4d46;
+  --color-linea: #12261f33;
+  color: var(--color-botella);
 }
 
 body {
@@ -53,19 +58,52 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-tinta);
+  outline: 3px solid var(--color-tinta);
   outline-offset: 2px;
 }
 
-/* Títulos: grandes y apretados */
+/* Archivo tiene ancho variable: ancha para los títulos, angosta para los precios */
 .titular {
-  font-weight: 600;
-  letter-spacing: -0.05em;
-  line-height: 0.94;
-  text-wrap: balance;
+  font-weight: 800;
+  font-stretch: 108%;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  text-wrap-style: balance;
 }
 
-/* Precios: números de ancho fijo para que las columnas queden alineadas */
+.subtitulo {
+  font-size: 22px;
+  font-weight: 800;
+  font-stretch: 105%;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.precio {
+  font-weight: 800;
+  font-stretch: 78%;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.total {
+  margin-block: 4px;
+  font-size: clamp(2.75rem, calc((min(100vw, 480px) - 150px) / var(--largo) * 2.3), 6rem);
+  line-height: 0.95;
+}
+
+/* Los centésimos van chicos y arriba, como en la etiqueta de la góndola */
+.precio sup {
+  position: relative;
+  top: -0.62em;
+  margin-left: 0.12em;
+  font-size: 0.48em;
+  line-height: 0;
+  vertical-align: baseline;
+  letter-spacing: 0;
+}
+
+/* Números de ancho fijo, para que las columnas queden alineadas */
 .numeros {
   font-variant-numeric: tabular-nums;
 }
@@ -76,7 +114,6 @@ body {
 .ticket {
   --diente: 16px;
   padding-bottom: calc(var(--diente) / 2);
-  overflow-x: clip; /* los dígitos animados del total dejan márgenes invisibles a los costados */
   mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - var(--diente) / 2) no-repeat,
     conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom /
@@ -89,12 +126,21 @@ body {
 }
 
 .presionable:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .aparecer {
     animation: aparecer 240ms var(--ease-salida) both;
+  }
+
+  /* Los productos se acomodan en el estante de a uno (--orden) */
+  .apoyar {
+    animation: apoyar 520ms cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--orden) * 55ms) both;
+  }
+
+  .pegar {
+    animation: pegar 380ms cubic-bezier(0.3, 1.6, 0.5, 1) 260ms both;
   }
 
   @keyframes aparecer {
@@ -103,12 +149,47 @@ body {
       transform: translateY(8px);
     }
   }
+
+  @keyframes apoyar {
+    from {
+      opacity: 0;
+      transform: translateY(-48px);
+    }
+  }
+
+  @keyframes pegar {
+    from {
+      opacity: 0;
+      transform: scale(0.4) rotate(-30deg);
+    }
+  }
 }
 
 /* ─── Mapa ──────────────────────────────────────────────────────────────────── */
+/* Etiqueta de precio con la punta señalando el comercio (MapLibre la ubica con position: absolute) */
+.etiqueta {
+  border-radius: 6px;
+}
+
+.etiqueta::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 50%;
+  translate: -50%;
+  border: 6px solid transparent;
+  border-top-color: var(--punta);
+  border-bottom: 0;
+}
+
+/* La escala de "Zonas con más comercios". Mapa.tsx pinta el mapa con estos mismos colores */
+.escala-zonas {
+  background: linear-gradient(to right, var(--color-rosa), #f7728f, var(--color-tomate), #6d0f1c);
+}
+
 .maplibregl-ctrl-group,
 .maplibregl-ctrl-attrib.maplibregl-compact {
-  border-radius: 0;
+  border-radius: 8px;
   background: var(--color-panel);
   color: var(--color-tinta);
 }

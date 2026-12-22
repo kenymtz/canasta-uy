@@ -55,6 +55,7 @@ export const apiEstatica = {
   genericos: async () => (await cargarBase()).genericos,
   comercios: async (lat: number, lon: number, radioKm: number): Promise<Comercio[]> =>
     comerciosCercanos((await cargarBase()).comercios, lat, lon, radioKm),
+  todosLosComercios: async (): Promise<ComercioBase[]> => (await cargarBase()).comercios,
   cotizar: async (pedido: PedidoCanasta, signal?: AbortSignal): Promise<ResultadoComercio[]> => {
     const [{ comercios, genericos }, indice] = await Promise.all([cargarBase(), cargarPrecios()]);
     signal?.throwIfAborted();

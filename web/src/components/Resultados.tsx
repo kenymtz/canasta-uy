@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect } from "react";
 
 import type { Cotizacion } from "../hooks/useCotizacion";
-import type { Generico } from "../lib/api";
+import type { Generico, ResultadoComercio } from "../lib/api";
 import { RADIO_MAXIMO, useCanasta } from "../store/canasta";
 import { botonPrincipal, campo } from "./estilos";
 import { TicketDestacado, TicketFila } from "./Ticket";
@@ -11,6 +11,12 @@ interface Props {
   genericos: Map<string, Generico>;
   seleccionado: number | null;
   onSeleccionar: (id: number | null) => void;
+}
+
+/** Cuánto se ahorra en el mejor contra el más caro, entre los que tienen la canasta completa. */
+function ahorro(resultados: ResultadoComercio[]): number {
+  const totales = resultados.filter((r) => r.cobertura === 1).map((r) => r.total);
+  return totales.length > 1 ? Math.max(...totales) - Math.min(...totales) : 0;
 }
 
 /** Cuando no hay resultados: por qué, y un botón para resolverlo. */
@@ -28,7 +34,7 @@ function Aviso({ titulo, children }: { titulo: string; children?: ReactNode }) {
 function Presupuesto() {
   const { presupuesto, setPresupuesto } = useCanasta();
   return (
-    <label className="flex items-center justify-between gap-4 text-[15px] font-medium">
+    <label className="flex items-center justify-between gap-4 text-[15px] font-bold">
       <span>
         Tu presupuesto <span className="font-normal text-tinta-suave">(opcional)</span>
       </span>
@@ -113,12 +119,18 @@ export function Resultados({ cotizacion, genericos, seleccionado, onSeleccionar 
   return (
     // Mientras se recalcula, lo anterior queda visible pero atenuado: no salta la pantalla
     <div aria-busy={fase === "cargando"} className={`transition-opacity duration-200 ${fase === "cargando" ? "opacity-60" : ""}`}>
-      <TicketDestacado key={mejor.establecimiento_id} r={mejor} genericos={genericos} presupuesto={presupuesto} />
-      <div className="flex flex-col gap-8 px-5 py-7 lg:px-8">
+      <TicketDestacado
+        key={mejor.establecimiento_id}
+        r={mejor}
+        genericos={genericos}
+        presupuesto={presupuesto}
+        ahorro={ahorro(resultados)}
+      />
+      <div className="flex flex-col gap-8 px-5 py-7 lg:px-7">
         <Presupuesto />
         {resto.length > 0 && (
           <section aria-labelledby="titulo-otros">
-            <h2 id="titulo-otros" className="border-b border-tinta pb-3 text-[22px] font-semibold tracking-[-0.03em]">
+            <h2 id="titulo-otros" className="subtitulo border-b-2 border-tinta pb-2">
               Otros comercios cerca
             </h2>
             <ul>
@@ -128,6 +140,7 @@ export function Resultados({ cotizacion, genericos, seleccionado, onSeleccionar 
                   r={r}
                   genericos={genericos}
                   presupuesto={presupuesto}
+                  demas={mejor.cobertura === 1 && r.cobertura === 1 ? r.total - mejor.total : null}
                   abierto={seleccionado === r.establecimiento_id}
                   onAbrir={() => onSeleccionar(seleccionado === r.establecimiento_id ? null : r.establecimiento_id)}
                 />
