@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { api, type Comercio } from "../lib/api";
 import type { ProductoBoleta } from "../lib/boleta";
 import { type Compra, type ComercioCompra, comercioSugerido, idCompra } from "../lib/compras";
-import { formatoFecha, formatoPlata, normalizar } from "../lib/formato";
+import { esComercio } from "../lib/buscar";
+import { formatoFecha, formatoPlata } from "../lib/formato";
 import type { CompraQr } from "../lib/qrDgi";
 import type { Ubicacion } from "../store/canasta";
 import { useCompras } from "../store/compras";
@@ -63,9 +64,9 @@ function ElegirComercio({
   }, [ubicacion]);
 
   const visibles = useMemo(() => {
-    const texto = normalizar(busqueda.trim());
+    const texto = busqueda.trim();
     const filtrados = texto
-      ? cercanos.filter((c) => normalizar(`${c.nombre} ${c.cadena ?? ""} ${c.direccion ?? ""}`).includes(texto))
+      ? cercanos.filter((c) => esComercio(texto, c.nombre, c.cadena, c.direccion))
       : cercanos;
     const lista = filtrados.slice(0, VISIBLES);
     // El elegido (por ejemplo, el sugerido por el historial) siempre se ve

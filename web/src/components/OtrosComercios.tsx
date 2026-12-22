@@ -2,7 +2,8 @@ import { MagnifyingGlass } from "@phosphor-icons/react";
 import { useEffect, useId, useState } from "react";
 
 import type { Generico, ResultadoComercio } from "../lib/api";
-import { contar, normalizar } from "../lib/formato";
+import { esComercio } from "../lib/buscar";
+import { contar } from "../lib/formato";
 import { botonSecundario, campo } from "./estilos";
 import { TicketFila } from "./Ticket";
 
@@ -17,17 +18,14 @@ interface Props {
 
 const DE_ENTRADA = 10; // en Montevideo pueden ser más de 100: el resto se ve buscando o con el botón
 
-/** Sin tildes, espacios ni signos: "tata" encuentra "Ta - Ta". */
-const soloLetras = (texto: string) => normalizar(texto).replace(/[^a-z0-9]/g, "");
-const coincide = (r: ResultadoComercio, texto: string) =>
-  [r.comercio, r.cadena, r.direccion].some((dato) => soloLetras(dato ?? "").includes(texto));
+const coincide = (r: ResultadoComercio, texto: string) => esComercio(texto, r.comercio, r.cadena, r.direccion);
 
 /** Los demás comercios de la zona, del más barato al más caro, con un buscador para encontrar el de siempre. */
 export function OtrosComercios({ mejor, resto, genericos, presupuesto, seleccionado, onSeleccionar }: Props) {
   const id = useId();
   const [busqueda, setBusqueda] = useState("");
   const [todos, setTodos] = useState(false);
-  const texto = soloLetras(busqueda);
+  const texto = busqueda.trim();
 
   // Al elegir un comercio en el mapa tiene que aparecer, aunque esté más abajo o no coincida con lo buscado
   const elegidoAbajo = resto.findIndex((r) => r.establecimiento_id === seleccionado) >= DE_ENTRADA;
@@ -74,7 +72,7 @@ export function OtrosComercios({ mejor, resto, genericos, presupuesto, seleccion
         <p role="status" className="py-4 text-[15px]">
           {coincide(mejor, texto)
             ? `${mejor.comercio} es el que más te conviene: está arriba de todo.`
-            : `No hay ningún "${busqueda.trim()}" con tus productos en esta zona.`}
+            : `No hay ningún "${texto}" con tus productos en esta zona.`}
         </p>
       )}
       {visibles.length < encontrados.length && (

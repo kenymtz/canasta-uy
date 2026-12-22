@@ -2,7 +2,8 @@ import { MagnifyingGlass, Minus, Plus } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 
 import type { Generico } from "../lib/api";
-import { formatoCantidad, normalizar } from "../lib/formato";
+import { type Busqueda, buscarProductos } from "../lib/buscar";
+import { formatoCantidad } from "../lib/formato";
 import { fondoDe } from "../lib/fotos";
 import { useCanasta } from "../store/canasta";
 import { Confirmar } from "./Confirmar";
@@ -67,6 +68,14 @@ function Producto({ g }: { g: Generico }) {
   );
 }
 
+/** Por qué aparece algo que no se llama como lo que se escribió. Si se llama igual, no hace falta. */
+function explicar(por: Busqueda["por"], texto: string): string | null {
+  if (por === "otro nombre") return `Esto es lo que tenemos para "${texto}":`;
+  if (por === "marca") return "Comparamos todas las marcas: en cada comercio te mostramos la más barata.";
+  if (por === "parecido") return `No encontramos "${texto}". ¿Buscabas algo de esto?`;
+  return null;
+}
+
 /** Paso 2: qué vas a comprar. */
 export function Canasta({ genericos }: { genericos: Generico[] }) {
   const { items, quitar, vaciar } = useCanasta();
@@ -82,11 +91,12 @@ export function Canasta({ genericos }: { genericos: Generico[] }) {
     return Object.keys(items).filter((n) => !nombres.has(n));
   }, [genericos, items]);
 
-  const texto = normalizar(busqueda.trim());
-  const visibles = genericos.filter((g) => {
-    if (texto) return normalizar(g.nombre).includes(texto);
-    return categoria === TU_CANASTA ? g.nombre in items : g.categoria === categoria;
-  });
+  const texto = busqueda.trim();
+  const { encontrados, por } = useMemo(() => buscarProductos(genericos, texto), [genericos, texto]);
+  const visibles = texto
+    ? encontrados
+    : genericos.filter((g) => (categoria === TU_CANASTA ? g.nombre in items : g.categoria === categoria));
+  const explicacion = texto && encontrados.length > 0 ? explicar(por, texto) : null;
 
   return (
     <section aria-labelledby="titulo-que" className="flex flex-col gap-5 px-4 py-6 lg:px-8 lg:py-9">
@@ -106,7 +116,7 @@ export function Canasta({ genericos }: { genericos: Generico[] }) {
         <input
           type="search"
           aria-label="Buscar un producto"
-          placeholder="Buscar: yerba, arroz, jabón..."
+          placeholder="Buscar: yerba, refresco, shampoo..."
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           className={`${campo} pl-11`}
@@ -143,6 +153,10 @@ export function Canasta({ genericos }: { genericos: Generico[] }) {
         </div>
       )}
 
+      <p role="status" className={explicacion ? "text-[16px] font-medium text-pretty" : "sr-only"}>
+        {explicacion}
+      </p>
+
       {visibles.length > 0 ? (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))]">
           {visibles.map((g) => (
@@ -150,11 +164,18 @@ export function Canasta({ genericos }: { genericos: Generico[] }) {
           ))}
         </ul>
       ) : (
-        <p className="rounded-xl bg-fondo px-5 py-10 text-[16px] text-tinta-suave">
-          {texto
-            ? `No encontramos "${busqueda.trim()}". Probá con otra palabra.`
-            : "Tu canasta está vacía. Tocá una categoría y sumá productos con el +."}
-        </p>
+        <div className="flex flex-col items-start gap-4 rounded-xl bg-fondo px-5 py-10 text-[16px] text-tinta-suave">
+          <p className="text-pretty">
+            {texto
+              ? `No encontramos "${texto}" entre los ${genericos.length} productos que comparamos.`
+              : "Tu canasta está vacía. Tocá una categoría y sumá productos con el +."}
+          </p>
+          {texto && (
+            <button type="button" className={botonSecundario} onClick={() => setBusqueda("")}>
+              Ver productos por categoría
+            </button>
+          )}
+        </div>
       )}
 
       {cantidadItems > 0 && (

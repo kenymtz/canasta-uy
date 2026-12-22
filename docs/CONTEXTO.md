@@ -327,6 +327,10 @@ Para el objetivo actual (web de compras al menor costo en Uruguay):
    **Precios**: se cotizan todos los comercios de la zona (antes, los primeros 30, y Ta-Ta o Disco no
    aparecían). Se ven 10 y el resto con un botón o buscando por nombre; al tocar un punto del mapa se
    abre ese comercio. "Ahorrás hasta" compara con el más caro de los que tienen toda la canasta.
+   **Buscador de productos** (`lib/buscar.ts`): encuentra por nombre, por cómo le dice la gente
+   ("lavandina" → Hipoclorito de sodio) y por marca, y perdona errores de tipeo. Va de lo exacto a
+   lo flexible: "pan" no trae pañales. Los sinónimos están a mano en `lib/sinonimos.ts`: si alguien
+   busca algo y no aparece, se agrega ahí.
    Robustez: si falla el mapa, el resto anda (`Limite.tsx`; antes quedaba la página en blanco);
    si no cargan los precios, avisa y deja reintentar (`useCatalogo.ts`); los datos guardados
    dañados se limpian al leerlos (`sanear` y `comprasValidas`).
