@@ -16,10 +16,10 @@ canasta y la web te dice en qué comercio cercano te sale menos, con precios ofi
 
 ## El problema
 
-En Uruguay el mismo changuito puede costar bastante distinto según el comercio, pero no hay
+En Uruguay el mismo carrito puede costar bastante distinto según el comercio, pero no hay
 una forma simple de saber **dónde conviene**:
 
-- **Quien vive acá** conoce dos o tres lugares, no todos los de su barrio, y comparar precio
+- **Quien vive en el sitio ** conoce dos o tres lugares, no todos los de su barrio, y comparar precio
   por precio es inviable: lo que importa es la **canasta entera**, no un producto suelto.
 - **Quien está de paso** —turistas, estudiantes de intercambio, gente recién llegada— no
   tiene ninguna referencia de qué cadenas existen ni cuáles son más caras.
