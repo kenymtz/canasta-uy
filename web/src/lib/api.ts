@@ -67,6 +67,7 @@ export interface PedidoCanasta {
   lon: number;
   radio_km: number;
   presupuesto: number | null;
+  /** Cuántos comercios devolver; sin límite, todos los de la zona */
   limite?: number;
 }
 

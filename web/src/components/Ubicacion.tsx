@@ -10,6 +10,7 @@ import { Foto } from "./Foto";
 export const PUNTO_EN_EL_MAPA = "Punto en el mapa";
 
 interface Props {
+  /** Vacías mientras se descargan los datos: la portada ya se ve, con el lugar reservado */
   ciudades: Ciudad[];
   ultimoPrecio: string;
 }
@@ -39,7 +40,7 @@ function Estante({ comercios }: { comercios: number }) {
           className={`apoyar w-auto ${alto} ${i > 2 ? "max-md:hidden" : ""}`}
         />
       ))}
-      <Estrella className="pegar mb-3 size-19 shrink-0 rotate-8 text-manteca lg:mb-4 lg:size-[min(8.5vw,8rem)]">
+      <Estrella className={`pegar mb-3 size-19 shrink-0 rotate-8 text-manteca lg:mb-4 lg:size-[min(8.5vw,8rem)] ${comercios ? "" : "invisible"}`}>
         <p className="precio text-[26px] leading-none lg:text-[min(2.7vw,40px)]">{comercios}</p>
         <p className="text-[10px] leading-none font-bold lg:text-[min(0.95vw,14px)]">comercios</p>
       </Estrella>
@@ -74,8 +75,9 @@ export function Ubicacion({ ciudades, ultimoPrecio }: Props) {
             ¿Dónde te sale más barata la compra?
           </h1>
           <p className="max-w-[40ch] text-[16px] leading-snug font-medium text-pretty lg:text-[19px]">
-            Armá tu canasta y te decimos en qué comercio cerca tuyo pagás menos. Precios oficiales al{" "}
-            {formatoFecha(ultimoPrecio)}.
+            Armá tu canasta y te decimos en qué comercio cerca tuyo pagás menos. Precios oficiales{" "}
+            {/* Mientras carga, una fecha invisible guarda el lugar: el texto no salta */}
+            <span className={ultimoPrecio ? "" : "invisible"}>al {formatoFecha(ultimoPrecio || "0000-00-00")}.</span>
           </p>
         </div>
         <Estante comercios={comercios} />
@@ -93,6 +95,7 @@ export function Ubicacion({ ciudades, ultimoPrecio }: Props) {
               <option value="" disabled>
                 Elegí uno
               </option>
+              {ubicacion && !departamentos.includes(departamento) && <option>{departamento}</option>}
               {departamentos.map((d) => (
                 <option key={d}>{d}</option>
               ))}
@@ -107,7 +110,8 @@ export function Ubicacion({ ciudades, ultimoPrecio }: Props) {
                 value={ubicacion.ciudad}
                 onChange={(e) => elegir(ciudadesDelDepto.find((c) => c.ciudad === e.target.value))}
               >
-                {ubicacion.ciudad === PUNTO_EN_EL_MAPA && <option>{PUNTO_EN_EL_MAPA}</option>}
+                {/* Un punto tocado en el mapa, o la ciudad guardada mientras llega la lista */}
+                {!ciudadesDelDepto.some((c) => c.ciudad === ubicacion.ciudad) && <option>{ubicacion.ciudad}</option>}
                 {ciudadesDelDepto.map((c) => (
                   <option key={c.ciudad}>{c.ciudad}</option>
                 ))}

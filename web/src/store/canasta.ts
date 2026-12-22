@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-import type { Generico } from "../lib/api";
+import type { Ciudad, Generico } from "../lib/api";
 import { cantidadInicial, paso } from "../lib/pasos";
 import { NOMBRES_VERSION_1 } from "./nombresVersion1";
 
@@ -32,6 +32,8 @@ interface EstadoCanasta {
   presupuesto: number | null;
   listas: Lista[];
   elegirUbicacion: (u: Ubicacion) => void;
+  /** Si la ciudad guardada ahora tiene otro centro (los datos se corrigen), lo actualiza. */
+  actualizarCentro: (ciudades: Ciudad[]) => void;
   setRadio: (km: number) => void;
   sumar: (g: Generico) => void;
   restar: (g: Generico) => void;
@@ -117,6 +119,11 @@ export const useCanasta = create<EstadoCanasta>()(
       listas: [],
 
       elegirUbicacion: (ubicacion) => set({ ubicacion }),
+      actualizarCentro: (ciudades) =>
+        set(({ ubicacion: u }) => {
+          const c = u && ciudades.find((x) => x.departamento === u.departamento && x.ciudad === u.ciudad);
+          return c && (c.lat !== u.lat || c.lon !== u.lon) ? { ubicacion: { ...u, lat: c.lat, lon: c.lon } } : {};
+        }),
       setRadio: (radioKm) => set({ radioKm }),
 
       sumar: (g) =>

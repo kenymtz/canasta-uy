@@ -17,6 +17,20 @@ const aceite: Generico = { ...huevos, producto_canonico_id: 3, nombre: "Aceite d
 describe("useCanasta", () => {
   beforeEach(() => useCanasta.setState({ items: {}, listas: [] }));
 
+  it("la ciudad guardada pasa al centro corregido; un punto propio no se mueve", () => {
+    const minas = { departamento: "Lavalleja", ciudad: "Minas", lat: -34.1, lon: -55.6 };
+    const ciudades = [{ ...minas, lat: -34.37, lon: -55.23, comercios: 6 }];
+    const { elegirUbicacion, actualizarCentro } = useCanasta.getState();
+    elegirUbicacion(minas);
+    actualizarCentro(ciudades);
+    expect(useCanasta.getState().ubicacion).toEqual({ ...minas, lat: -34.37, lon: -55.23 });
+
+    const punto = { ...minas, ciudad: "Punto en el mapa" };
+    elegirUbicacion(punto);
+    actualizarCentro(ciudades);
+    expect(useCanasta.getState().ubicacion).toEqual(punto);
+  });
+
   it("sumar agrega el producto con su cantidad inicial y después suma de a un paso", () => {
     const { sumar } = useCanasta.getState();
     sumar(aceite);

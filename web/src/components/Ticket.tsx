@@ -4,12 +4,10 @@ import type { CSSProperties } from "react";
 
 import type { Generico, LineaCanasta, ResultadoComercio } from "../lib/api";
 import { fondoDe } from "../lib/fotos";
-import { formatoCantidad, formatoFecha, formatoPlata, nombreProducto } from "../lib/formato";
+import { formatoCantidad, formatoFecha, formatoKm, formatoPlata, nombreProducto } from "../lib/formato";
 import { Foto } from "./Foto";
 import { Estrella } from "./Estrella";
 import { Precio } from "./Precio";
-
-const km = new Intl.NumberFormat("es-UY", { maximumFractionDigits: 1 });
 
 /** "2 × Aceite ... a $ 80" o "1,5 kg de Manzana ... a $ 139 el kg" si se vende suelto. */
 function queComprar(linea: LineaCanasta, g: Generico | undefined): string {
@@ -64,10 +62,16 @@ function Detalle({ r, genericos, presupuesto }: PropsTicket) {
   );
 }
 
-const lugar = (r: ResultadoComercio) => [r.direccion, `a ${km.format(r.distancia_km)} km`].filter(Boolean).join(", ");
+const lugar = (r: ResultadoComercio) => [r.direccion, `a ${formatoKm(r.distancia_km)}`].filter(Boolean).join(", ");
+
+export interface Ahorro {
+  monto: number;
+  /** Entre cuántos comercios con la canasta completa se compara */
+  comercios: number;
+}
 
 /** La respuesta: el comercio que más conviene, cuánto sale y cuánto se ahorra. */
-export function TicketDestacado({ ahorro, ...p }: PropsTicket & { ahorro: number }) {
+export function TicketDestacado({ ahorro, ...p }: PropsTicket & { ahorro: Ahorro | null }) {
   const { r } = p;
   return (
     <article aria-label={`Ticket de ${r.comercio}`} data-establecimiento={r.establecimiento_id} className="aparecer">
@@ -80,18 +84,24 @@ export function TicketDestacado({ ahorro, ...p }: PropsTicket & { ahorro: number
           <p className="total" style={{ "--largo": formatoPlata(r.total).length } as CSSProperties}>
             <Precio monto={r.total} />
           </p>
-          {ahorro > 0 && (
+          {ahorro && (
             <div className="absolute top-3 right-3 lg:top-4 lg:right-4">
               <Estrella className="pegar size-24 rotate-8 text-manteca lg:size-28">
-                <p className="text-[12px] leading-none font-bold">Ahorrás</p>
-                <Precio monto={ahorro} className="text-[25px] leading-tight lg:text-[30px]" />
+                <p className="text-[11px] leading-[1.05] font-bold lg:text-[12px]">
+                  Ahorrás
+                  <br />
+                  hasta
+                </p>
+                <Precio monto={ahorro.monto} className="text-[25px] leading-tight lg:text-[30px]" />
               </Estrella>
             </div>
           )}
           <h2 className="text-[24px] leading-tight font-extrabold tracking-[-0.03em] text-balance">{r.comercio}</h2>
           <p className="text-[15px] font-medium">{lugar(r)}</p>
-          {ahorro > 0 && (
-            <p className="text-[15px] font-medium">Pagás {formatoPlata(ahorro)} menos que en el más caro de esta lista.</p>
+          {ahorro && (
+            <p className="text-[15px] font-medium text-balance">
+              Pagás {formatoPlata(ahorro.monto)} menos que en el más caro de los {ahorro.comercios} que tienen todo.
+            </p>
           )}
         </div>
       </div>
@@ -123,7 +133,7 @@ export function TicketFila({ abierto, onAbrir, demas, ...p }: PropsFila) {
         <span className="min-w-0">
           <span className="block text-[16px] leading-snug font-bold group-hover:underline">{r.comercio}</span>
           <span className="block text-[13px] text-tinta-suave">
-            {km.format(r.distancia_km)} km,{" "}
+            {formatoKm(r.distancia_km)},{" "}
             {r.cobertura === 1 ? "tiene todo" : `tiene ${r.productos_con_precio} de ${r.productos_pedidos}`}
           </span>
         </span>

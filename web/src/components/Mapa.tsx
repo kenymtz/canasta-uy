@@ -7,12 +7,13 @@ import {
   Map as MapaML,
   Marker,
   NavigationControl,
+  type Point,
   setWorkerUrl,
 } from "maplibre-gl";
 import urlWorker from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { useEffect, useRef, useState } from "react";
 
-import type { Feature, FeatureCollection, Polygon } from "geojson";
+import type { Feature, FeatureCollection, Point as PuntoGeo, Polygon } from "geojson";
 
 import { api, type Comercio, type ResultadoComercio } from "../lib/api";
 import { contar, formatoPlata } from "../lib/formato";
@@ -79,7 +80,8 @@ interface Props {
   resultados: ResultadoComercio[];
   seleccionado: number | null;
   onSeleccionar: (establecimientoId: number) => void;
-  onElegirPunto: (lat: number, lon: number) => void;
+  /** Un toque en el mapa, con el comercio que haya en ese lugar */
+  onTocar: (lat: number, lon: number, establecimientoId: number | null) => void;
 }
 
 const oscuro = () => temaActual() === "oscuro";
@@ -90,11 +92,11 @@ const token = (nombre: string) =>
 const VACIO: FeatureCollection = { type: "FeatureCollection", features: [] };
 const NINGUNO: FilterSpecification = ["==", ["get", "nombre"], ""];
 
-const puntos = (comercios: Array<{ lat: number; lon: number }>): FeatureCollection => ({
+const puntos = (comercios: Array<{ establecimiento_id: number; lat: number; lon: number }>): FeatureCollection => ({
   type: "FeatureCollection",
   features: comercios.map((c) => ({
     type: "Feature",
-    properties: {},
+    properties: { id: c.establecimiento_id },
     geometry: { type: "Point", coordinates: [c.lon, c.lat] },
   })),
 });
@@ -106,6 +108,28 @@ const conZoom = (...paradas: Array<[zoom: number, valor: number]>): ExpressionSp
   ["zoom"],
   ...paradas.flat(),
 ];
+
+const MARGEN_TOQUE = 12; // los puntos miden 9 px: con el dedo se acierta cerca, no justo encima
+
+/** El comercio más cercano al lugar que se tocó, si hay alguno a mano. */
+function comercioEn(mapa: MapaML, { x, y }: Point): number | null {
+  if (!mapa.getLayer("comercios")) return null;
+  const cerca = mapa.queryRenderedFeatures(
+    [
+      [x - MARGEN_TOQUE, y - MARGEN_TOQUE],
+      [x + MARGEN_TOQUE, y + MARGEN_TOQUE],
+    ],
+    { layers: ["comercios"] },
+  );
+  let mejor: number | null = null;
+  let distancia = Infinity;
+  for (const { geometry, properties } of cerca) {
+    const p = mapa.project((geometry as PuntoGeo).coordinates as [number, number]);
+    const d = Math.hypot(p.x - x, p.y - y);
+    if (d < distancia) [mejor, distancia] = [properties.id as number, d];
+  }
+  return mejor;
+}
 
 /**
  * Pinta el mapa base con los colores de la web y agrega las capas propias. El contorno del país
@@ -253,7 +277,7 @@ function evitarSolapes(etiquetas: Marker[]) {
   }
 }
 
-export function Mapa({ ubicacion, radioKm, resultados, seleccionado, onSeleccionar, onElegirPunto }: Props) {
+export function Mapa({ ubicacion, radioKm, resultados, seleccionado, onSeleccionar, onTocar }: Props) {
   const contenedor = useRef<HTMLDivElement>(null);
   const mapa = useRef<MapaML | null>(null);
   const [zonas, setZonas] = useState(false);
@@ -267,8 +291,8 @@ export function Mapa({ ubicacion, radioKm, resultados, seleccionado, onSeleccion
   // Abajo deja lugar para el botón de las zonas
   const encuadrar = useRef((_duracion: number) => {});
   // Las funciones del padre cambian en cada render; el mapa usa siempre la última
-  const callbacks = useRef({ onSeleccionar, onElegirPunto });
-  callbacks.current = { onSeleccionar, onElegirPunto };
+  const callbacks = useRef({ onSeleccionar, onTocar });
+  callbacks.current = { onSeleccionar, onTocar };
 
   // Crear el mapa una sola vez
   useEffect(() => {
@@ -296,7 +320,7 @@ export function Mapa({ ubicacion, radioKm, resultados, seleccionado, onSeleccion
     m.on("click", (e) => {
       // Un clic en una etiqueta de precio no cuenta como elegir punto
       if ((e.originalEvent.target as HTMLElement).closest("button")) return;
-      callbacks.current.onElegirPunto(e.lngLat.lat, e.lngLat.lng);
+      callbacks.current.onTocar(e.lngLat.lat, e.lngLat.lng, comercioEn(m, e.point));
     });
     // Al mover o hacer zoom cambian las distancias en pantalla entre etiquetas
     m.on("moveend", () => evitarSolapes(etiquetas.current));
@@ -362,7 +386,14 @@ export function Mapa({ ubicacion, radioKm, resultados, seleccionado, onSeleccion
     const m = mapa.current;
     if (!m || !listo) return;
     m.getSource<GeoJSONSource>("comercios")?.setData(puntos(zonas ? [] : comercios));
-  }, [comercios, zonas, listo]);
+    // Con una canasta armada, los que no tienen ninguno de sus productos quedan más claros
+    const conCanasta = resultados.map((r) => r.establecimiento_id);
+    m.setPaintProperty(
+      "comercios",
+      "circle-opacity",
+      conCanasta.length > 0 ? ["case", ["in", ["get", "id"], ["literal", conCanasta]], 1, 0.3] : 1,
+    );
+  }, [comercios, resultados, zonas, listo]);
 
   // Zonas con más comercios: los de todo el país, no solo los del radio
   useEffect(() => {
@@ -390,7 +421,9 @@ export function Mapa({ ubicacion, radioKm, resultados, seleccionado, onSeleccion
     for (const e of etiquetas.current) e.remove();
     etiquetas.current = [];
     const posicion = new Map(comercios.map((c) => [c.establecimiento_id, c]));
-    resultados.slice(0, MAX_ETIQUETAS).forEach((r, i) => {
+    // Los más convenientes y, si está más abajo en la lista, también el elegido
+    const conEtiqueta = resultados.filter((r, i) => i < MAX_ETIQUETAS || r.establecimiento_id === seleccionado);
+    conEtiqueta.forEach((r, i) => {
       const c = posicion.get(r.establecimiento_id);
       if (!c) return;
       // Un comercio incompleto parece más barato solo porque le faltan cosas: en lugar del

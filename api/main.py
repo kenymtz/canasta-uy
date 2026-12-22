@@ -87,7 +87,7 @@ class PedidoCanasta(BaseModel):
     lon: float = Field(ge=LON_MIN, le=LON_MAX)
     radio_km: float = Field(default=5, gt=0, le=50)
     presupuesto: float | None = Field(default=None, gt=0)
-    limite: int = Field(default=20, ge=1, le=100, description="Cuántos comercios devolver")
+    limite: int | None = Field(default=None, ge=1, description="Cuántos comercios devolver; si falta, todos")
 
 
 class LineaCanasta(BaseModel):

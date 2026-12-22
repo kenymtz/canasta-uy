@@ -88,6 +88,17 @@ ON CONFLICT (fuente_id, id_externo) DO UPDATE SET
     ubicacion      = EXCLUDED.ubicacion,
     actualizado_en = EXCLUDED.actualizado_en;
 
+-- Algunas ubicaciones caen en otra punta del país (una farmacia de Minas figura en Carmelo, a
+-- 247 km). Si el punto queda a más de 5 km de su departamento, también se descarta. El margen
+-- es por los comercios pegados al límite: el contorno de los departamentos está simplificado.
+-- La tabla temporal departamento_limite la arma pipelines/fuentes/sipc.py.
+UPDATE core.establecimiento e
+SET ubicacion = NULL
+FROM core.fuente f, departamento_limite d
+WHERE f.id = e.fuente_id AND f.codigo = 'sipc'
+  AND d.nombre = e.departamento
+  AND NOT ST_DWithin(e.ubicacion, d.limite, 5000);
+
 
 -- 2. Productos ────────────────────────────────────────────────────────────────
 

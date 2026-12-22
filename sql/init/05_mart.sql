@@ -5,20 +5,6 @@
 -- pipeline del SIPC).
 
 
--- ─── Ciudades (para el selector de la web) ────────────────────────────────────
-
--- Una fila por ciudad, con su centro (el promedio de sus comercios) para ubicar el mapa
-CREATE VIEW mart.ciudad AS
-SELECT departamento,
-       ciudad,
-       count(*)                                          AS comercios,
-       ST_Y(ST_Centroid(ST_Collect(ubicacion::geometry))) AS lat,
-       ST_X(ST_Centroid(ST_Collect(ubicacion::geometry))) AS lon
-FROM core.establecimiento
-WHERE ubicacion IS NOT NULL
-GROUP BY departamento, ciudad;
-
-
 -- ─── Precios vigentes ─────────────────────────────────────────────────────────
 
 -- Último precio de cada producto en cada comercio, solo si es de los últimos 30 días del
@@ -54,6 +40,23 @@ JOIN core.producto_fuente pf ON pf.id = pa.producto_fuente_id
 WHERE core.a_unidad_base(pf.cantidad, pf.unidad) > 0;
 
 CREATE INDEX ON mart.precio_generico (producto_canonico_id, establecimiento_id);
+
+
+-- ─── Ciudades (para el selector de la web) ────────────────────────────────────
+
+-- Una fila por ciudad, con su centro para ubicar el mapa. Es la mediana de sus comercios y no el
+-- promedio: con un solo comercio mal ubicado, el promedio dejaba el centro en medio del campo.
+-- "comercios" cuenta solo los que tienen precios vigentes: los demás no se pueden comparar.
+CREATE VIEW mart.ciudad AS
+SELECT departamento,
+       ciudad,
+       count(*) FILTER (WHERE EXISTS (SELECT 1 FROM mart.precio_generico pg
+                                      WHERE pg.establecimiento_id = e.id))    AS comercios,
+       percentile_cont(0.5) WITHIN GROUP (ORDER BY ST_Y(ubicacion::geometry)) AS lat,
+       percentile_cont(0.5) WITHIN GROUP (ORDER BY ST_X(ubicacion::geometry)) AS lon
+FROM core.establecimiento e
+WHERE ubicacion IS NOT NULL
+GROUP BY departamento, ciudad;
 
 
 -- ─── Productos genéricos (para armar la canasta) ──────────────────────────────

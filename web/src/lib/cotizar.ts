@@ -177,5 +177,5 @@ export function cotizarCanasta(
 
   // Primero los que tienen toda la canasta, después el más barato; si empatan, el más cerca
   resultados.sort((a, b) => b.cobertura - a.cobertura || a.total - b.total || a.distancia_km - b.distancia_km);
-  return resultados.slice(0, pedido.limite ?? 20);
+  return resultados.slice(0, pedido.limite);
 }

@@ -2,9 +2,11 @@ import { type ReactNode, useEffect } from "react";
 
 import type { Cotizacion } from "../hooks/useCotizacion";
 import type { Generico, ResultadoComercio } from "../lib/api";
+import { formatoKm } from "../lib/formato";
 import { RADIO_MAXIMO, useCanasta } from "../store/canasta";
 import { botonPrincipal, campo } from "./estilos";
-import { TicketDestacado, TicketFila } from "./Ticket";
+import { OtrosComercios } from "./OtrosComercios";
+import { type Ahorro, TicketDestacado } from "./Ticket";
 
 interface Props {
   cotizacion: Cotizacion;
@@ -13,10 +15,11 @@ interface Props {
   onSeleccionar: (id: number | null) => void;
 }
 
-/** Cuánto se ahorra en el mejor contra el más caro, entre los que tienen la canasta completa. */
-function ahorro(resultados: ResultadoComercio[]): number {
+/** Cuánto se ahorra en el mejor contra el más caro, entre todos los que tienen la canasta completa. */
+function ahorro(resultados: ResultadoComercio[]): Ahorro | null {
   const totales = resultados.filter((r) => r.cobertura === 1).map((r) => r.total);
-  return totales.length > 1 ? Math.max(...totales) - Math.min(...totales) : 0;
+  const monto = Math.max(...totales) - Math.min(...totales);
+  return monto > 0 ? { monto, comercios: totales.length } : null;
 }
 
 /** Cuando no hay resultados: por qué, y un botón para resolverlo. */
@@ -57,7 +60,7 @@ function Presupuesto() {
 /** Paso 3: en qué comercio conviene comprar la canasta. */
 export function Resultados({ cotizacion, genericos, seleccionado, onSeleccionar }: Props) {
   const { ubicacion, radioKm, items, presupuesto, setRadio } = useCanasta();
-  const { fase, resultados, error, reintentar } = cotizacion;
+  const { fase, resultados, masCercano, error, reintentar } = cotizacion;
   const [mejor, ...resto] = resultados;
 
   // Si se elige un comercio en el mapa, se lo trae a la vista en la lista
@@ -99,13 +102,17 @@ export function Resultados({ cotizacion, genericos, seleccionado, onSeleccionar 
   }
   if (!mejor) {
     if (fase === "cargando") return <Aviso titulo="Comparando precios..." />;
-    const masLejos = Math.min(radioKm + 5, RADIO_MAXIMO);
+    const radioNecesario = masCercano === null ? null : Math.min(Math.ceil(masCercano), RADIO_MAXIMO);
     return (
       <Aviso titulo={`Nada a menos de ${radioKm} km`}>
-        <p className="text-[16px]">Ningún comercio de esa zona tiene precios para tu canasta.</p>
-        {radioKm < RADIO_MAXIMO ? (
-          <button type="button" className={botonPrincipal} onClick={() => setRadio(masLejos)}>
-            Buscar hasta {masLejos} km
+        <p className="text-[16px]">
+          {masCercano === null
+            ? "No encontramos comercios con precios para tu canasta en esa zona."
+            : `El comercio más cercano con precios para tu canasta está a ${formatoKm(masCercano)}.`}
+        </p>
+        {radioNecesario ? (
+          <button type="button" className={botonPrincipal} onClick={() => setRadio(radioNecesario)}>
+            Buscar hasta {radioNecesario} km
           </button>
         ) : (
           <a href="#donde" className={botonPrincipal}>
@@ -129,24 +136,14 @@ export function Resultados({ cotizacion, genericos, seleccionado, onSeleccionar 
       <div className="flex flex-col gap-8 px-5 py-7 lg:px-7">
         <Presupuesto />
         {resto.length > 0 && (
-          <section aria-labelledby="titulo-otros">
-            <h2 id="titulo-otros" className="subtitulo border-b-2 border-tinta pb-2">
-              Otros comercios cerca
-            </h2>
-            <ul>
-              {resto.map((r) => (
-                <TicketFila
-                  key={r.establecimiento_id}
-                  r={r}
-                  genericos={genericos}
-                  presupuesto={presupuesto}
-                  demas={mejor.cobertura === 1 && r.cobertura === 1 ? r.total - mejor.total : null}
-                  abierto={seleccionado === r.establecimiento_id}
-                  onAbrir={() => onSeleccionar(seleccionado === r.establecimiento_id ? null : r.establecimiento_id)}
-                />
-              ))}
-            </ul>
-          </section>
+          <OtrosComercios
+            mejor={mejor}
+            resto={resto}
+            genericos={genericos}
+            presupuesto={presupuesto}
+            seleccionado={seleccionado}
+            onSeleccionar={onSeleccionar}
+          />
         )}
         <p className="text-[14px] leading-snug text-tinta-suave">
           Los precios son orientativos: verificalos en el comercio.

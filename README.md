@@ -3,7 +3,7 @@
 **Dónde hacer tu compra más barata en Uruguay.** Elegís tu ciudad en el mapa, armás tu
 canasta y la web te dice en qué comercio cercano te sale menos, con precios oficiales.
 
-**👉 [canastauy.pages.dev](https://canastauy.pages.dev/)** · 918 comercios · 84 productos ·
+**👉 [canastauy.pages.dev](https://canastauy.pages.dev/)** · 734 comercios · 84 productos ·
 19 departamentos · [política de privacidad](https://canastauy.pages.dev/privacidad)
 
 ![Canasta UY: mapa de Montevideo con el total de cada comercio y el panel para armar la canasta](docs/img/web-escritorio.png)

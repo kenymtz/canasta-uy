@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { api, type Generico, type ResultadoComercio } from "../lib/api";
-import type { Items, Ubicacion } from "../store/canasta";
+import { type Items, RADIO_MAXIMO, type Ubicacion } from "../store/canasta";
 
 type Fase = "inactivo" | "cargando" | "listo" | "error";
 
@@ -17,6 +17,8 @@ interface Entrada {
 export interface Cotizacion {
   fase: Fase;
   resultados: ResultadoComercio[];
+  /** Si en el radio no hay nada: a cuántos km está el más cercano (null si tampoco hay más lejos) */
+  masCercano: number | null;
   error: string | null;
   reintentar: () => void;
 }
@@ -27,6 +29,7 @@ const DEMORA_MS = 400; // espera a que el usuario deje de tocar + y − antes de
 export function useCotizacion({ ubicacion, radioKm, items, presupuesto, genericos }: Entrada): Cotizacion {
   const [fase, setFase] = useState<Fase>("inactivo");
   const [resultados, setResultados] = useState<ResultadoComercio[]>([]);
+  const [masCercano, setMasCercano] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [intento, setIntento] = useState(0);
 
@@ -46,19 +49,12 @@ export function useCotizacion({ ubicacion, radioKm, items, presupuesto, generico
     setFase("cargando");
     setError(null);
     const temporizador = setTimeout(() => {
-      api
-        .cotizar(
-          {
-            items: lista,
-            lat: ubicacion.lat,
-            lon: ubicacion.lon,
-            radio_km: radioKm,
-            presupuesto,
-            limite: 30,
-          },
-          control.signal,
-        )
-        .then((r) => {
+      const cotizar = (radio_km: number) =>
+        api.cotizar({ items: lista, lat: ubicacion.lat, lon: ubicacion.lon, radio_km, presupuesto }, control.signal);
+      cotizar(radioKm)
+        .then(async (r) => {
+          const lejos = r.length === 0 && radioKm < RADIO_MAXIMO ? await cotizar(RADIO_MAXIMO) : [];
+          setMasCercano(lejos.length > 0 ? Math.min(...lejos.map((c) => c.distancia_km)) : null);
           setResultados(r);
           setFase("listo");
         })
@@ -74,5 +70,5 @@ export function useCotizacion({ ubicacion, radioKm, items, presupuesto, generico
     };
   }, [ubicacion, radioKm, items, presupuesto, genericos, intento]);
 
-  return { fase, resultados, error, reintentar: () => setIntento((n) => n + 1) };
+  return { fase, resultados, masCercano, error, reintentar: () => setIntento((n) => n + 1) };
 }

@@ -27,6 +27,11 @@ export function formatoCantidad(cantidad: number, unidad: Unidad): string {
   return `${hastaDosDecimales.format(cantidad)} ${{ kg: "kg", l: "l", unidad: "u", m: "m" }[unidad]}`;
 }
 
+const unDecimal = new Intl.NumberFormat("es-UY", { maximumFractionDigits: 1 });
+
+/** 5,8 km */
+export const formatoKm = (km: number): string => `${unDecimal.format(km)} km`;
+
 /** Quita tildes y mayúsculas para buscar: "azucar" encuentra "Azúcar". */
 export function normalizar(texto: string): string {
   return texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();

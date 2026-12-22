@@ -263,7 +263,7 @@ Para el objetivo actual (web de compras al menor costo en Uruguay):
    pipeline. `mart.precio_actual` (último precio por comercio y producto, solo de los últimos
    30 días del dato), `mart.precio_generico` (cada producto útil para cada genérico, con su
    tamaño), `mart.generico` (con `se_vende_suelto` y `comercios_con_precio`), `mart.ciudad`
-   (departamento, ciudad y centro para el mapa) y la función
+   (departamento, ciudad, centro para el mapa y comercios con precios vigentes) y la función
    `mart.cotizar_canasta(canasta jsonb, lat, lon, radio_km, presupuesto)`: ordena por
    cobertura y total, no fracciona paquetes (1 l de aceite = 2 botellas de 900 cc), frutas,
    verduras y carnes por kg se venden sueltas, e informa faltantes y detalle. ~65 ms.
@@ -311,13 +311,22 @@ Para el objetivo actual (web de compras al menor costo en Uruguay):
    compras** aparte. El paso va en la dirección (`#canasta`, `lib/vistas.ts`): "atrás" vuelve al
    anterior.
    **Zonas con más comercios**: escala de color en el mapa, que se prende y se apaga (`Mapa.tsx`).
-   Cuenta los comercios que informan precios al SIPC, no todos los negocios de la zona.
+   Muestra los 908 comercios que el SIPC ubica en el mapa, no todos los negocios de la zona.
    **Fotos de productos** (`public/productos/`, una por producto genérico y con su nombre:
    `lib/fotos.ts`): reales y con licencia libre, con el fondo recortado. Las de almacén son en su
    mayoría envases uruguayos de Open Food Facts y sus webs hermanas; el resto, de Amazon Berkeley Objects y Flickr. Los
    créditos, obligatorios por la licencia, están en `public/fotos.html`. Un test avisa si un
    producto no tiene foto o si a una foto le falta el crédito. No usar fotos de webs de
    supermercados o marcas: tienen dueño.
+   **Comercios mal ubicados** (22/12/2026, lo encontró una revisión externa): el SIPC ubica 10
+   comercios en otro departamento (una farmacia de Minas figura en Carmelo). Corrían el centro de
+   8 ciudades, que era un promedio, y la web decía "nada cerca". Ahora `sipc_core.sql` descarta la
+   ubicación que cae a más de 5 km de su departamento y `mart.ciudad` usa la mediana. Además, 174 de
+   los 908 comercios ubicados no tienen precios vigentes: la portada cuenta solo los otros 734.
+   `lib/datos.test.ts` controla cada ciudad antes de publicar.
+   **Precios**: se cotizan todos los comercios de la zona (antes, los primeros 30, y Ta-Ta o Disco no
+   aparecían). Se ven 10 y el resto con un botón o buscando por nombre; al tocar un punto del mapa se
+   abre ese comercio. "Ahorrás hasta" compara con el más caro de los que tienen toda la canasta.
    Robustez: si falla el mapa, el resto anda (`Limite.tsx`; antes quedaba la página en blanco);
    si no cargan los precios, avisa y deja reintentar (`useCatalogo.ts`); los datos guardados
    dañados se limpian al leerlos (`sanear` y `comprasValidas`).

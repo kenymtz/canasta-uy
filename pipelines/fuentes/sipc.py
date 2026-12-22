@@ -25,12 +25,14 @@ import time
 from pathlib import Path
 
 import requests
+from psycopg import ClientCursor
 
 INTENTOS = 8  # reintentos de descarga ante cortes del servidor del catálogo
 
 DESTINO = Path("data/raw/sipc")
 TRANSFORMACION = Path("sql/transform/sipc_core.sql")
 CATALOGO = Path("sql/transform/sipc_catalogo.sql")
+DEPARTAMENTOS = Path("web/public/geo/departamentos.geojson")  # el mismo contorno que dibuja el mapa
 SIPC_2025 = "https://catalogodatos.gub.uy/dataset/35d8f45e-2aa7-48b5-98dd-f973b05cf8ba/resource"
 SIPC_2026 = "https://catalogodatos.gub.uy/dataset/c2edcd30-8a99-45da-b208-b76056de430e/resource"
 
@@ -217,9 +219,20 @@ REPORTE = """
 """
 
 
+# Contorno de cada departamento, para descartar ubicaciones imposibles (ver sipc_core.sql)
+LIMITES = """
+    CREATE TEMP TABLE departamento_limite ON COMMIT DROP AS
+    SELECT d -> 'properties' ->> 'nombre'                  AS nombre,
+           ST_GeomFromGeoJSON(d -> 'geometry')::geography  AS limite
+    FROM jsonb_array_elements(%s::jsonb -> 'features') AS d
+"""
+
+
 def transformar(conn) -> None:
     """Pasa los datos de raw a core en una sola transacción e imprime el reporte."""
     with conn.transaction():
+        # ClientCursor: CREATE TABLE no acepta parámetros enviados aparte del SQL
+        ClientCursor(conn).execute(LIMITES, (DEPARTAMENTOS.read_text(encoding="utf-8"),))
         conn.execute(TRANSFORMACION.read_text(encoding="utf-8"))
 
     (comercios, sin_ubicacion, productos, sin_cantidad,

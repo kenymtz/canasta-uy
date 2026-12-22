@@ -38,7 +38,7 @@ const recargar = (
 );
 
 export default function App() {
-  const { ubicacion, radioKm, items, presupuesto, elegirUbicacion } = useCanasta();
+  const { ubicacion, radioKm, items, presupuesto, elegirUbicacion, actualizarCentro } = useCanasta();
   const cantidad = Object.keys(items).length;
   const vista = useVista(ubicacion !== null, cantidad > 0);
   const enCompras = vista === "compras";
@@ -47,6 +47,9 @@ export default function App() {
   const cotizacion = useCotizacion({ ubicacion, radioKm, items, presupuesto, genericos: genericosPorNombre });
   const [seleccionado, setSeleccionado] = useState<number | null>(null);
   useSesion();
+
+  // La ciudad guardada en una visita anterior puede tener ahora un centro mejor
+  useEffect(() => actualizarCentro(ciudades), [ciudades, actualizarCentro]);
 
   // Con resultados nuevos, no queda nada abierto en la lista
   useEffect(() => setSeleccionado(null), [cotizacion.resultados]);
@@ -67,8 +70,12 @@ export default function App() {
     document.querySelector<HTMLElement>("main:not([hidden]) h1")?.focus({ preventScroll: true });
   }, [vista, seleccionado]);
 
-  function elegirPunto(lat: number, lon: number) {
-    if (vista !== "donde") return; // un toque sin querer en el mapa no cambia el lugar elegido
+  /** Un toque en el mapa: en el paso 1 elige el lugar; después, abre el comercio que se tocó. */
+  function tocarMapa(lat: number, lon: number, comercio: number | null) {
+    if (vista !== "donde") {
+      if (cotizacion.resultados.some((r) => r.establecimiento_id === comercio)) elegirComercio(comercio!);
+      return;
+    }
     elegirUbicacion({
       departamento: masCercano(ciudades, lat, lon)?.departamento ?? "",
       ciudad: PUNTO_EN_EL_MAPA,
@@ -112,7 +119,7 @@ export default function App() {
                     resultados={cotizacion.resultados}
                     seleccionado={seleccionado}
                     onSeleccionar={elegirComercio}
-                    onElegirPunto={elegirPunto}
+                    onTocar={tocarMapa}
                   />
                 </Suspense>
               </Limite>
@@ -128,7 +135,7 @@ export default function App() {
                   Probar de nuevo
                 </button>
               </div>
-            ) : catalogo.fase === "cargando" ? (
+            ) : catalogo.fase === "cargando" && vista !== "donde" ? (
               <p className="px-5 py-8 text-[16px] text-tinta-suave lg:px-8" role="status">
                 Cargando precios...
               </p>
