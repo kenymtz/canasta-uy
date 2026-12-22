@@ -63,7 +63,8 @@ SELECT
     c.id_establecimiento::text,
     'UY',
     -- trim: algunos textos traen espacios al final ("Ta - Ta - D.Lamas (Salto) ")
-    trim(c.nombre_sucursal),
+    -- replace: el SIPC publica "San Mart?n", con el acento perdido
+    replace(trim(c.nombre_sucursal), 'Mart?n', 'Martín'),
     nullif(trim(c.cadena), 'Sin Cadena'),           -- "Sin Cadena" significa que no tiene
     trim(c.direccion),
     coalesce(ci.nombre, trim(c.ciudad)),

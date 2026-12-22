@@ -164,6 +164,8 @@ INSERT INTO correspondencia (tipo_sipc, generico, categoria) VALUES
     ('Pasta dental',                    'Pasta dental',             'Higiene personal'),
     ('Perfume',                         'Perfume',                  'Higiene personal'),
     ('Talco',                           'Talco',                    'Higiene personal'),
+    -- Son tintes para el pelo (Excellence, Issue, Nutrisse), no tinta de escribir
+    ('Tinta',                           'Tinta',                    'Higiene personal'),
     ('Toallitas femeninas',             'Toallitas femeninas',      'Higiene personal'),
     -- Farmacia y cuidado
     ('Agua oxigenada 10 volumen',       'Agua oxigenada',           'Farmacia y cuidado'),
@@ -217,7 +219,6 @@ INSERT INTO correspondencia (tipo_sipc, generico, categoria) VALUES
     ('Tempera',                         'Témperas',                 'Útiles escolares'),
     ('Temperas',                        'Témperas',                 'Útiles escolares'),
     ('Tijera',                          'Tijera',                   'Útiles escolares'),
-    ('Tinta',                           'Tinta',                    'Útiles escolares'),
     ('Túnica',                          'Túnica',                   'Útiles escolares');
 
 -- Productos del SIPC con su genérico y su unidad base
